@@ -80,14 +80,14 @@ export default function ConfigModal({
         <div className="divide-y divide-zinc-200 dark:divide-zinc-800 mt-2">
           <label className="flex items-center justify-between py-4 cursor-pointer">
             <div>
-              <p className="text-sm font-medium">Tema claro</p>
+              <p className="text-sm font-medium">Tema escuro</p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Alternar entre aparência escura e clara
+                Alternar entre aparência clara e escura
               </p>
             </div>
             <input
               type="checkbox"
-              checked={tema === 'claro'}
+              checked={tema === 'escuro'}
               onChange={onToggleTema}
               className="w-5 h-5 accent-red-600 cursor-pointer"
             />

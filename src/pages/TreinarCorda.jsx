@@ -47,6 +47,11 @@ export default function TreinarCorda({
           <span className="text-[11px] uppercase tracking-wider text-zinc-400">
             {corda.titulo}
           </span>
+          {corda.subtitulo && (
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">
+              {corda.subtitulo}
+            </p>
+          )}
           <h2 className="text-lg font-bold mt-0.5">
             {indice + 1}. {nomeMov}
           </h2>

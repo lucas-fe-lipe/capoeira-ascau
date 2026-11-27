@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { CORDAS_DATA } from '../data/cordasData';
 import CordaIcon from '../components/CordaIcon';
 
@@ -7,10 +6,11 @@ export default function MovimentosCorda({
   onSelecionarCorda,
   cordasConcluidas,
   onAlternarCordaConcluida,
+  infantilAberto,
+  onToggleInfantil,
+  adultoAberto,
+  onToggleAdulto,
 }) {
-  const [infantilAberto, setInfantilAberto] = useState(false);
-  const [adultoAberto, setAdultoAberto] = useState(false);
-
   const renderListaCordas = (lista, categoria) => (
     <div className="mt-3 flex flex-col gap-2">
       {lista.map((corda) => {
@@ -63,7 +63,7 @@ export default function MovimentosCorda({
       <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm">
         <button
           type="button"
-          onClick={() => setInfantilAberto((v) => !v)}
+          onClick={onToggleInfantil}
           className="w-full flex items-center justify-between text-left"
         >
           <div>
@@ -87,7 +87,7 @@ export default function MovimentosCorda({
       <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm">
         <button
           type="button"
-          onClick={() => setAdultoAberto((v) => !v)}
+          onClick={onToggleAdulto}
           className="w-full flex items-center justify-between text-left"
         >
           <div>

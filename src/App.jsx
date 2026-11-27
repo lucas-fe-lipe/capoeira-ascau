@@ -24,7 +24,7 @@ import TreinarCorda from './pages/TreinarCorda';
 const SUPER_ADMIN_EMAIL = 'lucasfelipe.np@gmail.com';
 
 export default function App() {
-  const [tema, setTema] = useState(() => localStorage.getItem('ascau_tema') || 'escuro');
+  const [tema, setTema] = useState(() => localStorage.getItem('ascau_tema') || 'claro');
   const [user, setUser] = useState(null);
   const [perfil, setPerfil] = useState(null);
 
@@ -34,6 +34,8 @@ export default function App() {
 
   const [tela, setTela] = useState('home');
   const [cordaAtiva, setCordaAtiva] = useState(null);
+  const [infantilAberto, setInfantilAberto] = useState(false);
+  const [adultoAberto, setAdultoAberto] = useState(false);
 
   const [cordasConcluidas, setCordasConcluidas] = useState(() => {
     try {
@@ -47,7 +49,13 @@ export default function App() {
   const [adminEmails, setAdminEmails] = useState([]);
   const [modoAdmin, setModoAdmin] = useState(false);
 
-  useVoltar(tela === 'cordas', () => setTela('home'));
+  const voltarParaHome = () => {
+    setInfantilAberto(false);
+    setAdultoAberto(false);
+    setTela('home');
+  };
+
+  useVoltar(tela === 'cordas', voltarParaHome);
   useVoltar(tela === 'detalhes', () => setTela('cordas'));
   useVoltar(tela === 'treinar', () => setTela('detalhes'));
 
@@ -174,7 +182,7 @@ export default function App() {
 
         <button
           type="button"
-          onClick={() => setTela('home')}
+          onClick={voltarParaHome}
           className="text-sm font-bold tracking-widest uppercase text-zinc-700 dark:text-zinc-300"
         >
           ASCAU
@@ -209,13 +217,17 @@ export default function App() {
 
         {tela === 'cordas' && (
           <MovimentosCorda
-            onVoltar={() => setTela('home')}
+            onVoltar={voltarParaHome}
             onSelecionarCorda={(corda) => {
               setCordaAtiva(corda);
               setTela('detalhes');
             }}
             cordasConcluidas={cordasConcluidas}
             onAlternarCordaConcluida={handleAlternarCordaConcluida}
+            infantilAberto={infantilAberto}
+            onToggleInfantil={() => setInfantilAberto((v) => !v)}
+            adultoAberto={adultoAberto}
+            onToggleAdulto={() => setAdultoAberto((v) => !v)}
           />
         )}
 

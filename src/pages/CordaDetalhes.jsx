@@ -39,6 +39,12 @@ export default function CordaDetalhes({
         )}
       </div>
 
+      {corda.subtitulo && (
+        <div className="mb-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 leading-tight">
+          {corda.subtitulo}
+        </div>
+      )}
+
       {/* Lista de Movimentos sem espaço acima e abaixo do texto */}
       <div className="space-y-1">
         {corda.movimentos.map((nomeMov, idx) => {
@@ -56,6 +62,7 @@ export default function CordaDetalhes({
                   numero: idx + 1,
                   nome: nomeMov,
                   cordaTitulo: corda.titulo,
+                  cordaSubtitulo: corda.subtitulo,
                 })
               }
               className="w-full min-h-[39px] flex items-center justify-between gap-2 px-3 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 text-left transition-colors"

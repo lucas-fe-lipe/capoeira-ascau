@@ -30,6 +30,15 @@ export default function Home({ onAbrirMovimentos, concluidasCount, totalCordas }
           </span>
         </div>
       </button>
+
+      <div className="mt-5 text-center space-y-0.5">
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Site em desenvolvimento
+        </p>
+        <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          Por Não Pega
+        </p>
+      </div>
     </div>
   );
 }

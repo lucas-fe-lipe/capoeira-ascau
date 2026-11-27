@@ -64,6 +64,11 @@ export default function MovementModal({
             <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
               {movimento.cordaTitulo}
             </span>
+            {movimento.cordaSubtitulo && (
+              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">
+                {movimento.cordaSubtitulo}
+              </p>
+            )}
             <h3 className="text-base sm:text-lg font-bold mt-0.5">
               {movimento.numero}. {movimento.nome}
             </h3>
