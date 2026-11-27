@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSuperAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'lucasfelipe.np@gmail.com';
+    }
+
+    function isExtraAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/config/admins)
+        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isExtraAdmin();
+    }
+
+    // Dados pessoais e progresso de cada aluno
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Lista de e-mails administradores (apenas o admin principal edita)
+    match /config/admins {
+      allow read: if request.auth != null;
+      allow write: if isSuperAdmin();
+    }
+
+    // Vídeos e textos dos movimentos (todos leem; apenas administradores editam)
+    match /movimentos/{movimentoId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
