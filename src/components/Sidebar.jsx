@@ -7,6 +7,11 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth, firebaseConfigurado } from '../services/firebase';
+import {
+  getNomeExibicaoPerfil,
+  getCoresBordaPerfil,
+  isGrupoAscau,
+} from '../data/graduacoesData';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 import Avatar from './Avatar';
@@ -37,7 +42,7 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
     try {
       if (modoCadastro) {
         await createUserWithEmailAndPassword(auth, email.trim(), senha);
-        notificar('Conta criada com sucesso!', 'sucesso');
+        notificar('Conta criada! Complete seu perfil para continuar.', 'sucesso');
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), senha);
         notificar('Bem-vindo!', 'sucesso');
@@ -84,10 +89,13 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
     }
   };
 
-  const nomeExibicao = user ? perfil?.displayName || user.displayName || user.email.split('@')[0] : '';
+  const fallbackNome = user ? user.displayName || user.email.split('@')[0] : '';
+  const nomeExibicao = user ? getNomeExibicaoPerfil(perfil, fallbackNome) : '';
   const fotoExibicao = perfil?.avatar || user?.photoURL || '';
+  const coresBorda = getCoresBordaPerfil(perfil);
   const aniv = perfil?.aniversario;
   const textoAniv = aniv?.dia && aniv?.mes ? `${aniv.dia}/${aniv.mes}${aniv.ano ? `/${aniv.ano}` : ''}` : '';
+  const pertenceAscau = isGrupoAscau(perfil);
 
   return (
     <>
@@ -118,27 +126,67 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
 
         <div className="p-6 flex-1 flex flex-col overflow-y-auto">
           {user ? (
-            <div className="flex flex-col items-center text-center gap-4 mt-2">
+            <div className="flex flex-col items-center text-center gap-3.5 mt-1">
               <button
                 type="button"
                 onClick={() => setFotoAmpliadaOpen(true)}
-                className="w-24 h-24 rounded-full border-2 border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shadow-md hover:scale-105 transition-transform"
+                className={`w-24 h-24 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shadow-md hover:scale-105 transition-transform ${
+                  coresBorda ? '' : 'border-2 border-zinc-300 dark:border-zinc-700'
+                }`}
                 title="Clique para ampliar"
               >
-                <Avatar src={fotoExibicao} iconSize="w-11 h-11" />
+                <Avatar
+                  src={fotoExibicao}
+                  iconSize="w-11 h-11"
+                  borderColors={coresBorda}
+                  borderWidth={3}
+                />
               </button>
 
               <div className="w-full">
-                <p className="font-bold text-base truncate">{nomeExibicao}</p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">{user.email}</p>
-                {textoAniv && (
-                  <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
-                    Aniversário: {textoAniv}
-                  </p>
+                <p className="font-bold text-base break-words">{nomeExibicao}</p>
+
+                {pertenceAscau && (
+                  <div className="mt-1.5 flex justify-center">
+                    {perfil?.verificado ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                        ✓ Perfil verificado
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                        Aguardando verificação
+                      </span>
+                    )}
+                  </div>
                 )}
+
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1.5">{user.email}</p>
+
+                <div className="mt-3 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 text-left space-y-1.5 text-xs">
+                  {perfil?.grupo && (
+                    <p className="text-zinc-600 dark:text-zinc-300">
+                      <span className="text-zinc-400">Grupo:</span> {perfil.grupo}
+                    </p>
+                  )}
+                  {perfil?.graduacao && (
+                    <p className="text-zinc-600 dark:text-zinc-300">
+                      <span className="text-zinc-400">Graduação:</span> {perfil.graduacao}
+                    </p>
+                  )}
+                  {perfil?.mestreProfessor && (
+                    <p className="text-zinc-600 dark:text-zinc-300">
+                      <span className="text-zinc-400">Mestre/Prof.:</span> {perfil.mestreProfessor}
+                    </p>
+                  )}
+                  {textoAniv && (
+                    <p className="text-zinc-600 dark:text-zinc-300">
+                      <span className="text-zinc-400">Aniversário:</span> {textoAniv}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="w-full flex flex-col gap-2 mt-4">
+              <div className="w-full flex flex-col gap-2 mt-2">
                 <button
                   type="button"
                   onClick={() => setEditProfileOpen(true)}
@@ -271,10 +319,22 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
             className="flex flex-col items-center max-w-sm w-full"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-full border-4 border-zinc-700 bg-zinc-800 overflow-hidden flex items-center justify-center shadow-2xl">
-              <Avatar src={fotoExibicao} iconSize="w-28 h-28" />
+            <div
+              className={`w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center shadow-2xl ${
+                coresBorda ? '' : 'border-4 border-zinc-700'
+              }`}
+            >
+              <Avatar
+                src={fotoExibicao}
+                iconSize="w-28 h-28"
+                borderColors={coresBorda}
+                borderWidth={4}
+              />
             </div>
-            <p className="text-white font-bold text-lg mt-5">{nomeExibicao}</p>
+            <p className="text-white font-bold text-lg mt-5 text-center">{nomeExibicao}</p>
+            {perfil?.graduacao && (
+              <p className="text-zinc-300 text-xs mt-1">{perfil.graduacao}</p>
+            )}
             <button
               type="button"
               onClick={() => setFotoAmpliadaOpen(false)}

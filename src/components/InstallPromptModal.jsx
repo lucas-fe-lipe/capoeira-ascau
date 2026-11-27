@@ -21,7 +21,6 @@ export default function InstallPromptModal() {
     const ios = /iPhone|iPad|iPod/i.test(ua);
     setIsIOS(ios);
 
-    // Verifica se já está instalado como app
     const jaInstalado =
       window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true;
@@ -73,13 +72,13 @@ export default function InstallPromptModal() {
         <div className="flex items-center gap-3">
           <img
             src="./icon-192.png"
-            alt="ASCAU"
+            alt="Capoeira"
             className="w-12 h-12 rounded-xl border border-zinc-200 dark:border-zinc-700 shrink-0"
           />
           <div className="flex-1 min-w-0">
-            <h2 className="text-base font-bold leading-tight">Instalar Capoeira ASCAU</h2>
+            <h2 className="text-base font-bold leading-tight">Instalar Capoeira</h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Acesse rápido direto da tela inicial do celular
+              Adicione à tela inicial para acesso rápido
             </p>
           </div>
           <button
@@ -93,59 +92,43 @@ export default function InstallPromptModal() {
         </div>
 
         {deferredPrompt ? (
-          <div className="space-y-2.5">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={fechar}
+              className="flex-1 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+            >
+              Agora não
+            </button>
             <button
               type="button"
               onClick={handleInstalar}
-              className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-colors"
+              className="flex-1 py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 transition-opacity"
             >
-              Instalar aplicativo
-            </button>
-            <button
-              type="button"
-              onClick={fechar}
-              className="w-full py-2 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300"
-            >
-              Continuar no navegador
-            </button>
-          </div>
-        ) : isIOS ? (
-          <div className="space-y-3">
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs space-y-2 text-zinc-700 dark:text-zinc-300">
-              <p className="font-semibold">Como instalar no iPhone / iPad:</p>
-              <p>
-                1. Toque no ícone <strong>Compartilhar</strong> (quadrado com seta para cima) na barra do Safari.
-              </p>
-              <p>
-                2. Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.
-              </p>
-              <p>
-                3. Confirme tocando em <strong>Adicionar</strong>.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={fechar}
-              className="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-semibold text-xs"
-            >
-              Entendi
+              Instalar app
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs space-y-2 text-zinc-700 dark:text-zinc-300">
-              <p className="font-semibold">Como instalar no Android:</p>
-              <p>
-                1. Toque nos <strong>três pontinhos (⋮)</strong> no canto superior direito do navegador.
-              </p>
-              <p>
-                2. Toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.
-              </p>
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-300 space-y-1.5">
+              {isIOS ? (
+                <>
+                  <p className="font-semibold text-zinc-800 dark:text-zinc-100">No iPhone / Safari:</p>
+                  <p>1. Toque no ícone de <strong>Compartilhar</strong> na barra inferior.</p>
+                  <p>2. Selecione <strong>Adicionar à Tela de Início</strong>.</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold text-zinc-800 dark:text-zinc-100">No Android / Chrome:</p>
+                  <p>1. Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior do navegador.</p>
+                  <p>2. Toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</p>
+                </>
+              )}
             </div>
             <button
               type="button"
               onClick={fechar}
-              className="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-semibold text-xs"
+              className="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 transition-opacity"
             >
               Entendi
             </button>

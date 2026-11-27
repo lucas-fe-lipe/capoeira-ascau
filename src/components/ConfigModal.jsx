@@ -14,6 +14,7 @@ export default function ConfigModal({
   modoAdmin,
   onToggleModoAdmin,
   adminEmails,
+  onAbrirPerfisAdmin,
 }) {
   useVoltar(isOpen, onClose);
 
@@ -99,7 +100,7 @@ export default function ConfigModal({
                 <div>
                   <p className="text-sm font-medium">Modo Administrador</p>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Permite editar vídeos do Google Drive e textos dos movimentos
+                    Permite gerenciar eventos, verificar perfis e editar movimentos
                   </p>
                 </div>
                 <input
@@ -109,6 +110,20 @@ export default function ConfigModal({
                   className="w-5 h-5 accent-red-600 cursor-pointer"
                 />
               </label>
+
+              {modoAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onAbrirPerfisAdmin();
+                  }}
+                  className="w-full py-2.5 px-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-semibold flex items-center justify-between transition-colors"
+                >
+                  <span>Perfis cadastrados e verificação ASCAU</span>
+                  <span className="text-zinc-400 text-base">›</span>
+                </button>
+              )}
 
               {modoAdmin && isSuperAdmin && (
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">

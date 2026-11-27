@@ -1,6 +1,6 @@
 {
-  "name": "Capoeira ASCAU",
-  "short_name": "ASCAU",
+  "name": "Capoeira",
+  "short_name": "Capoeira",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

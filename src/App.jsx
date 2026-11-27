@@ -8,12 +8,15 @@ import {
 } from 'firebase/firestore';
 import { auth, db, firebaseConfigurado } from './services/firebase';
 import { TODAS_CORDAS } from './data/cordasData';
+import { getCoresBordaPerfil, isPerfilCompleto } from './data/graduacoesData';
 import { notificar } from './utils/toast';
 import useVoltar from './hooks/useVoltar';
 import Avatar from './components/Avatar';
 import Sidebar from './components/Sidebar';
 import RightMenu from './components/RightMenu';
 import ConfigModal from './components/ConfigModal';
+import EditProfileModal from './components/EditProfileModal';
+import AdminUsersModal from './components/AdminUsersModal';
 import InstallPromptModal from './components/InstallPromptModal';
 import Toaster from './components/Toaster';
 import Home from './pages/Home';
@@ -27,10 +30,12 @@ export default function App() {
   const [tema, setTema] = useState(() => localStorage.getItem('ascau_tema') || 'claro');
   const [user, setUser] = useState(null);
   const [perfil, setPerfil] = useState(null);
+  const [perfilCarregado, setPerfilCarregado] = useState(false);
 
   const [leftMenuOpen, setLeftMenuOpen] = useState(false);
   const [rightMenuOpen, setRightMenuOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
+  const [adminUsersOpen, setAdminUsersOpen] = useState(false);
 
   const [tela, setTela] = useState('home');
   const [cordaAtiva, setCordaAtiva] = useState(null);
@@ -46,6 +51,7 @@ export default function App() {
   });
 
   const [movimentosDb, setMovimentosDb] = useState({});
+  const [eventosDb, setEventosDb] = useState([]);
   const [adminEmails, setAdminEmails] = useState([]);
   const [modoAdmin, setModoAdmin] = useState(false);
 
@@ -77,28 +83,50 @@ export default function App() {
     if (!firebaseConfigurado) return undefined;
     return onAuthStateChanged(auth, (u) => {
       setUser(u);
+      setPerfilCarregado(false);
       if (!u) {
         setPerfil(null);
         setModoAdmin(false);
+        setAdminUsersOpen(false);
       }
     });
   }, []);
 
   useEffect(() => {
     if (!firebaseConfigurado || !user) return undefined;
-    const unsub = onSnapshot(doc(db, 'users', user.uid), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data();
-        setPerfil(data);
-        if (Array.isArray(data.cordasConcluidas)) {
-          setCordasConcluidas(data.cordasConcluidas);
-          localStorage.setItem('ascau_cordas_concluidas', JSON.stringify(data.cordasConcluidas));
+    const userRef = doc(db, 'users', user.uid);
+    const unsub = onSnapshot(
+      userRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          setPerfil(data);
+          if (Array.isArray(data.cordasConcluidas)) {
+            setCordasConcluidas(data.cordasConcluidas);
+            localStorage.setItem('ascau_cordas_concluidas', JSON.stringify(data.cordasConcluidas));
+          }
+          if (data.tema) {
+            setTema(data.tema);
+          }
+          if (!data.email && user.email) {
+            setDoc(userRef, { email: user.email.toLowerCase() }, { merge: true }).catch(() => {});
+          }
+        } else {
+          setPerfil(null);
+          if (user.email) {
+            setDoc(
+              userRef,
+              { email: user.email.toLowerCase(), verificado: false },
+              { merge: true }
+            ).catch(() => {});
+          }
         }
-        if (data.tema) {
-          setTema(data.tema);
-        }
+        setPerfilCarregado(true);
+      },
+      () => {
+        setPerfilCarregado(true);
       }
-    });
+    );
     return () => unsub();
   }, [user]);
 
@@ -110,6 +138,21 @@ export default function App() {
         mapa[d.id] = d.data();
       });
       setMovimentosDb(mapa);
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!firebaseConfigurado) return undefined;
+    const unsub = onSnapshot(collection(db, 'eventos'), (snap) => {
+      const lista = [];
+      snap.forEach((d) => {
+        lista.push({ id: d.id, ...d.data() });
+      });
+      lista.sort((a, b) =>
+        `${a.data || ''} ${a.horario || ''}`.localeCompare(`${b.data || ''} ${b.horario || ''}`)
+      );
+      setEventosDb(lista);
     });
     return () => unsub();
   }, []);
@@ -133,6 +176,11 @@ export default function App() {
   const emailUsuario = (user?.email || '').toLowerCase();
   const isSuperAdmin = emailUsuario === SUPER_ADMIN_EMAIL;
   const podeSerAdmin = Boolean(emailUsuario) && (isSuperAdmin || adminEmails.includes(emailUsuario));
+  const adminAtivo = podeSerAdmin && modoAdmin;
+
+  const precisaCompletarPerfil = Boolean(
+    firebaseConfigurado && user && perfilCarregado && !isPerfilCompleto(perfil)
+  );
 
   const handleToggleTema = async () => {
     const novoTema = tema === 'escuro' ? 'claro' : 'escuro';
@@ -167,6 +215,7 @@ export default function App() {
   };
 
   const avatarTopo = user ? perfil?.avatar || user.photoURL || '' : '';
+  const coresBordaTopo = user ? getCoresBordaPerfil(perfil) : null;
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors">
@@ -175,9 +224,18 @@ export default function App() {
           type="button"
           onClick={() => setLeftMenuOpen(true)}
           aria-label="Abrir perfil e conta"
-          className="w-9 h-9 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden hover:border-zinc-500 transition-colors"
+          className={`w-9 h-9 rounded-full bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden transition-colors ${
+            coresBordaTopo
+              ? ''
+              : 'border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500'
+          }`}
         >
-          <Avatar src={avatarTopo} iconSize="w-5 h-5" />
+          <Avatar
+            src={avatarTopo}
+            iconSize="w-5 h-5"
+            borderColors={coresBordaTopo}
+            borderWidth={2}
+          />
         </button>
 
         <button
@@ -212,6 +270,8 @@ export default function App() {
             onAbrirMovimentos={() => setTela('cordas')}
             concluidasCount={cordasConcluidas.length}
             totalCordas={TODAS_CORDAS.length}
+            eventos={eventosDb}
+            modoAdmin={adminAtivo}
           />
         )}
 
@@ -237,7 +297,7 @@ export default function App() {
             onVoltar={() => setTela('cordas')}
             onIniciarTreino={() => setTela('treinar')}
             movimentosDb={movimentosDb}
-            modoAdmin={podeSerAdmin && modoAdmin}
+            modoAdmin={adminAtivo}
             concluida={cordaAtiva ? cordasConcluidas.includes(cordaAtiva.id) : false}
           />
         )}
@@ -263,6 +323,8 @@ export default function App() {
         isOpen={rightMenuOpen}
         onClose={() => setRightMenuOpen(false)}
         onOpenConfig={() => setConfigOpen(true)}
+        modoAdmin={adminAtivo}
+        onAbrirPerfisAdmin={() => setAdminUsersOpen(true)}
       />
 
       <ConfigModal
@@ -275,6 +337,21 @@ export default function App() {
         modoAdmin={modoAdmin}
         onToggleModoAdmin={() => setModoAdmin((v) => !v)}
         adminEmails={adminEmails}
+        onAbrirPerfisAdmin={() => setAdminUsersOpen(true)}
+      />
+
+      <AdminUsersModal
+        isOpen={adminUsersOpen}
+        onClose={() => setAdminUsersOpen(false)}
+        currentUserEmail={emailUsuario}
+      />
+
+      <EditProfileModal
+        isOpen={precisaCompletarPerfil}
+        onClose={() => {}}
+        user={user}
+        perfil={perfil}
+        obrigatorio={true}
       />
 
       <InstallPromptModal />

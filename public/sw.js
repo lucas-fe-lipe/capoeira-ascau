@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ascau-pwa-cache-v5';
+const CACHE_NAME = 'ascau-pwa-cache-v7';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -18,7 +18,26 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.get('verificado', false) == false;
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        (
+          request.auth.uid == userId &&
+          (
+            request.resource.data.get('verificado', false) == false ||
+            (
+              resource.data.get('verificado', false) == true &&
+              request.resource.data.get('verificado', false) == true &&
+              request.resource.data.get('grupo', '') == resource.data.get('grupo', '') &&
+              request.resource.data.get('graduacao', '') == resource.data.get('graduacao', '')
+            )
+          )
+        )
+      );
+      allow delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
     }
 
     match /config/admins {
@@ -27,6 +46,11 @@ service cloud.firestore {
     }
 
     match /movimentos/{movimentoId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /eventos/{eventoId} {
       allow read: if true;
       allow write: if isAdmin();
     }
