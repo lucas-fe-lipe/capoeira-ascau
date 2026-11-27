@@ -1,4 +1,3 @@
-// Mostra a foto comprimida/URL do perfil ou o ícone de avatar genérico
 export default function Avatar({ src, alt = 'Avatar', iconSize = 'w-5 h-5' }) {
   const isValid =
     typeof src === 'string' &&

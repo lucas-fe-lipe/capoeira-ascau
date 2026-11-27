@@ -1,19 +1,6 @@
 import { useState } from 'react';
 import { CORDAS_DATA } from '../data/cordasData';
-
-function IndicadorCores({ cores = [] }) {
-  return (
-    <span className="inline-flex items-center gap-0.5 shrink-0">
-      {cores.map((cor, i) => (
-        <span
-          key={i}
-          className="w-2.5 h-5 rounded-full border border-zinc-300 dark:border-zinc-600"
-          style={{ backgroundColor: cor }}
-        />
-      ))}
-    </span>
-  );
-}
+import CordaIcon from '../components/CordaIcon';
 
 export default function MovimentosCorda({
   onVoltar,
@@ -21,7 +8,6 @@ export default function MovimentosCorda({
   cordasConcluidas,
   onAlternarCordaConcluida,
 }) {
-  // Ambos os blocos começam minimizados conforme solicitado
   const [infantilAberto, setInfantilAberto] = useState(false);
   const [adultoAberto, setAdultoAberto] = useState(false);
 
@@ -33,14 +19,13 @@ export default function MovimentosCorda({
           <div
             key={corda.id}
             onClick={() => onSelecionarCorda({ ...corda, categoria })}
-            className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer transition-colors"
+            className="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <IndicadorCores cores={corda.cores} />
-              <span className="text-sm font-medium truncate">{corda.titulo}</span>
+              <CordaIcon corda={corda} />
+              <span className="text-sm font-medium leading-tight">{corda.titulo}</span>
             </div>
 
-            {/* Símbolo de check do lado direito caso já tenha treinado */}
             <button
               type="button"
               onClick={(e) => {
@@ -63,8 +48,8 @@ export default function MovimentosCorda({
   );
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-6 space-y-4">
-      <div className="flex items-center gap-3 mb-2">
+    <div className="max-w-xl mx-auto px-4 py-5 space-y-3">
+      <div className="flex items-center gap-3 mb-1">
         <button
           type="button"
           onClick={onVoltar}
@@ -75,7 +60,6 @@ export default function MovimentosCorda({
         <h1 className="text-lg font-bold">Movimentos de Corda</h1>
       </div>
 
-      {/* Bloco Infantil (inicialmente minimizado) */}
       <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm">
         <button
           type="button"
@@ -100,7 +84,6 @@ export default function MovimentosCorda({
         {infantilAberto && renderListaCordas(CORDAS_DATA.infantil, 'Infantil')}
       </div>
 
-      {/* Bloco Adulto (inicialmente minimizado) */}
       <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm">
         <button
           type="button"

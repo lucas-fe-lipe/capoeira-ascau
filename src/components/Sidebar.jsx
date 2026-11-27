@@ -119,7 +119,6 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
         <div className="p-6 flex-1 flex flex-col overflow-y-auto">
           {user ? (
             <div className="flex flex-col items-center text-center gap-4 mt-2">
-              {/* Avatar maior clicável */}
               <button
                 type="button"
                 onClick={() => setFotoAmpliadaOpen(true)}
@@ -263,7 +262,6 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
         </div>
       </aside>
 
-      {/* Pop-up da foto ampliada */}
       {fotoAmpliadaOpen && (
         <div
           className="fixed inset-0 bg-black/90 flex items-center justify-center z-[60] p-4"

@@ -26,10 +26,8 @@ export default function RightMenu({ isOpen, onClose, onOpenConfig }) {
           </button>
         </div>
 
-        {/* Espaço reservado para futuras funcionalidades do app */}
         <div className="flex-1" />
 
-        {/* Configurações na parte inferior */}
         <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800">
           <button
             type="button"

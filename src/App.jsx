@@ -14,6 +14,7 @@ import Avatar from './components/Avatar';
 import Sidebar from './components/Sidebar';
 import RightMenu from './components/RightMenu';
 import ConfigModal from './components/ConfigModal';
+import InstallPromptModal from './components/InstallPromptModal';
 import Toaster from './components/Toaster';
 import Home from './pages/Home';
 import MovimentosCorda from './pages/MovimentosCorda';
@@ -23,21 +24,17 @@ import TreinarCorda from './pages/TreinarCorda';
 const SUPER_ADMIN_EMAIL = 'lucasfelipe.np@gmail.com';
 
 export default function App() {
-  // Tema: inicia escuro por padrão
   const [tema, setTema] = useState(() => localStorage.getItem('ascau_tema') || 'escuro');
   const [user, setUser] = useState(null);
   const [perfil, setPerfil] = useState(null);
 
-  // Menus laterais e pop-up de configurações
   const [leftMenuOpen, setLeftMenuOpen] = useState(false);
   const [rightMenuOpen, setRightMenuOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
 
-  // Navegação: 'home' | 'cordas' | 'detalhes' | 'treinar'
   const [tela, setTela] = useState('home');
   const [cordaAtiva, setCordaAtiva] = useState(null);
 
-  // Progresso de cordas concluídas
   const [cordasConcluidas, setCordasConcluidas] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('ascau_cordas_concluidas') || '[]');
@@ -46,17 +43,14 @@ export default function App() {
     }
   });
 
-  // Dados globais de movimentos (vídeo do Google Drive e texto) e lista de admins
   const [movimentosDb, setMovimentosDb] = useState({});
   const [adminEmails, setAdminEmails] = useState([]);
   const [modoAdmin, setModoAdmin] = useState(false);
 
-  // Botão/gesto voltar do celular para cada nível de navegação
   useVoltar(tela === 'cordas', () => setTela('home'));
   useVoltar(tela === 'detalhes', () => setTela('cordas'));
   useVoltar(tela === 'treinar', () => setTela('detalhes'));
 
-  // Aplica classe dark no HTML
   useEffect(() => {
     const root = document.documentElement;
     if (tema === 'escuro') {
@@ -71,7 +65,6 @@ export default function App() {
     }
   }, [tema]);
 
-  // Monitora autenticação Firebase
   useEffect(() => {
     if (!firebaseConfigurado) return undefined;
     return onAuthStateChanged(auth, (u) => {
@@ -83,7 +76,6 @@ export default function App() {
     });
   }, []);
 
-  // Carrega perfil e progresso do usuário logado
   useEffect(() => {
     if (!firebaseConfigurado || !user) return undefined;
     const unsub = onSnapshot(doc(db, 'users', user.uid), (snap) => {
@@ -102,7 +94,6 @@ export default function App() {
     return () => unsub();
   }, [user]);
 
-  // Ouve movimentos editados (vídeos/textos) em tempo real
   useEffect(() => {
     if (!firebaseConfigurado) return undefined;
     const unsub = onSnapshot(collection(db, 'movimentos'), (snap) => {
@@ -115,7 +106,6 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Ouve lista de administradores extras quando usuário está logado
   useEffect(() => {
     if (!firebaseConfigurado || !user) return undefined;
     const unsub = onSnapshot(
@@ -172,9 +162,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors">
-      {/* Barra Superior Minimalista */}
       <header className="sticky top-0 z-30 h-14 px-4 flex items-center justify-between bg-zinc-50/90 dark:bg-zinc-950/90 backdrop-blur border-b border-zinc-200/70 dark:border-zinc-900">
-        {/* Esquerda: círculo com avatar genérico (ou foto do aluno) */}
         <button
           type="button"
           onClick={() => setLeftMenuOpen(true)}
@@ -184,7 +172,6 @@ export default function App() {
           <Avatar src={avatarTopo} iconSize="w-5 h-5" />
         </button>
 
-        {/* Centro: Identificação discreta */}
         <button
           type="button"
           onClick={() => setTela('home')}
@@ -193,7 +180,6 @@ export default function App() {
           ASCAU
         </button>
 
-        {/* Direita: Ícone de menu */}
         <button
           type="button"
           onClick={() => setRightMenuOpen(true)}
@@ -212,7 +198,6 @@ export default function App() {
         </button>
       </header>
 
-      {/* Conteúdo Principal */}
       <main>
         {tela === 'home' && (
           <Home
@@ -255,7 +240,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Menu Lateral Esquerdo (Login / Perfil) */}
       <Sidebar
         isOpen={leftMenuOpen}
         onClose={() => setLeftMenuOpen(false)}
@@ -263,14 +247,12 @@ export default function App() {
         perfil={perfil}
       />
 
-      {/* Menu Lateral Direito (Configurações na base) */}
       <RightMenu
         isOpen={rightMenuOpen}
         onClose={() => setRightMenuOpen(false)}
         onOpenConfig={() => setConfigOpen(true)}
       />
 
-      {/* Pop-up de Configurações */}
       <ConfigModal
         isOpen={configOpen}
         onClose={() => setConfigOpen(false)}
@@ -282,6 +264,8 @@ export default function App() {
         onToggleModoAdmin={() => setModoAdmin((v) => !v)}
         adminEmails={adminEmails}
       />
+
+      <InstallPromptModal />
 
       <Toaster />
     </div>

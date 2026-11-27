@@ -1,11 +1,10 @@
-// Currículo oficial de Movimentos de Corda - ASCAU (Infantil e Adulto)
 export const CORDAS_DATA = {
   infantil: [
     {
       id: 'infantil-1',
       numero: 1,
       titulo: '1. Corda Branca (Infantil)',
-      cores: ['#ffffff'],
+      faixas: ['#ffffff', '#ffffff'],
       movimentos: [
         'Ginga',
         'Queda de quatro',
@@ -23,7 +22,8 @@ export const CORDAS_DATA = {
       id: 'infantil-2',
       numero: 2,
       titulo: '2. Corda Branca Ponta Amarela',
-      cores: ['#ffffff', '#facc15'],
+      faixas: ['#ffffff', '#ffffff'],
+      ponta: ['#fde047', '#fde047'],
       movimentos: [
         'Ginga',
         'Balanço na cadeira',
@@ -41,7 +41,8 @@ export const CORDAS_DATA = {
       id: 'infantil-3',
       numero: 3,
       titulo: '3. Corda Branca Ponta Amarela e Azul Claro',
-      cores: ['#ffffff', '#facc15', '#38bdf8'],
+      faixas: ['#ffffff', '#ffffff'],
+      ponta: ['#fde047', '#38bdf8'],
       movimentos: [
         'Ginga',
         'Cocorinha',
@@ -59,7 +60,8 @@ export const CORDAS_DATA = {
       id: 'infantil-4',
       numero: 4,
       titulo: '4. Corda Branca Ponta Azul Claro',
-      cores: ['#ffffff', '#38bdf8'],
+      faixas: ['#ffffff', '#ffffff'],
+      ponta: ['#38bdf8', '#38bdf8'],
       movimentos: [
         'Ginga',
         'Banda de frente',
@@ -70,14 +72,14 @@ export const CORDAS_DATA = {
         'Armada',
         'Queda de rins',
         'Toque de Atabaque',
-        'Cantar UMA música',
+        'Cantar UMA Música',
       ],
     },
     {
       id: 'infantil-5',
       numero: 5,
       titulo: '5. Corda Branca e Amarela (Infantil)',
-      cores: ['#ffffff', '#facc15'],
+      faixas: ['#ffffff', '#fde047'],
       movimentos: [
         'Ginga',
         'Vingativa',
@@ -95,7 +97,7 @@ export const CORDAS_DATA = {
       id: 'infantil-6',
       numero: 6,
       titulo: '6. Corda Amarela (Infantil)',
-      cores: ['#facc15'],
+      faixas: ['#fde047', '#fde047'],
       movimentos: [
         'Ginga',
         'Letra',
@@ -113,7 +115,7 @@ export const CORDAS_DATA = {
       id: 'infantil-7',
       numero: 7,
       titulo: '7. Corda Branca e Azul Claro',
-      cores: ['#ffffff', '#38bdf8'],
+      faixas: ['#ffffff', '#38bdf8'],
       movimentos: [
         'Ginga',
         'Esquiva de frente',
@@ -133,7 +135,7 @@ export const CORDAS_DATA = {
       id: 'infantil-8',
       numero: 8,
       titulo: '8. Corda Amarela e Azul Claro',
-      cores: ['#facc15', '#38bdf8'],
+      faixas: ['#fde047', '#38bdf8'],
       movimentos: [
         'Ginga',
         'Esquiva da angola',
@@ -153,7 +155,7 @@ export const CORDAS_DATA = {
       id: 'infantil-9',
       numero: 9,
       titulo: '9. Corda Azul Claro (Idade máxima: 16 anos)',
-      cores: ['#38bdf8'],
+      faixas: ['#38bdf8', '#38bdf8'],
       observacao:
         'A próxima graduação do ALUNO INFANTIL CORDA AZUL CLARO ACIMA DE 16 ANOS DE IDADE será a CORDA AMARELA E AZUL ADULTA.',
       movimentos: [
@@ -177,7 +179,7 @@ export const CORDAS_DATA = {
       id: 'adulto-1',
       numero: 1,
       titulo: '1. Corda Branca',
-      cores: ['#ffffff'],
+      faixas: ['#ffffff', '#ffffff'],
       movimentos: [
         'Ginga',
         'Meia lua de frente e armada',
@@ -197,7 +199,7 @@ export const CORDAS_DATA = {
       id: 'adulto-2',
       numero: 2,
       titulo: '2. Corda Branca e Amarela',
-      cores: ['#ffffff', '#facc15'],
+      faixas: ['#ffffff', '#fde047'],
       movimentos: [
         'Ginga',
         'Balanço na cadeira, meia lua de compasso e volta aú',
@@ -217,7 +219,7 @@ export const CORDAS_DATA = {
       id: 'adulto-3',
       numero: 3,
       titulo: '3. Corda Amarela',
-      cores: ['#facc15'],
+      faixas: ['#fde047', '#fde047'],
       movimentos: [
         'Ginga',
         'Balanço na cadeira, negativa de frente, cutelo de chão e cadeira',
@@ -237,7 +239,7 @@ export const CORDAS_DATA = {
       id: 'adulto-4',
       numero: 4,
       titulo: '4. Corda Amarela e Azul',
-      cores: ['#facc15', '#2563eb'],
+      faixas: ['#fde047', '#1d4ed8'],
       movimentos: [
         'Ginga',
         'Armada de Chão, resistência cruzada, negativa de frente e meia lua de compasso',
@@ -257,7 +259,7 @@ export const CORDAS_DATA = {
       id: 'adulto-5',
       numero: 5,
       titulo: '5. Corda Azul - Graduado (Idade mínima: 18 anos)',
-      cores: ['#2563eb'],
+      faixas: ['#1d4ed8', '#1d4ed8'],
       movimentos: [
         'Sequências de Bimba - Adaptada pela ASCAU (Material anexo)',
       ],
@@ -266,7 +268,7 @@ export const CORDAS_DATA = {
       id: 'adulto-6',
       numero: 6,
       titulo: '6. Corda Azul e Verde - Estagiário a Instrutor',
-      cores: ['#2563eb', '#16a34a'],
+      faixas: ['#1d4ed8', '#15803d'],
       movimentos: [
         'Ginga',
         'Rasteira de Costas, Ameaça aú, resistência cruzada, bote, inverte bote e cadeira',
@@ -286,7 +288,7 @@ export const CORDAS_DATA = {
       id: 'adulto-7',
       numero: 7,
       titulo: '7. Corda Verde - Instrutor',
-      cores: ['#16a34a'],
+      faixas: ['#15803d', '#15803d'],
       movimentos: [
         'Ginga',
         'Compasso, Queda de Rins, negativa rolê e volta no aú de cabeça',
@@ -306,7 +308,7 @@ export const CORDAS_DATA = {
       id: 'adulto-8',
       numero: 8,
       titulo: '8. Corda Verde e Roxa - Estagiário a Professor',
-      cores: ['#16a34a', '#9333ea'],
+      faixas: ['#15803d', '#7e22ce'],
       observacao:
         'A partir da Corda Roxa (9. Professor, 10. Est. a Contramestre, 11. Contramestre, 12. Est. a Mestrando, 13. Mestrando, 14. Est. a Mestre, 15. Mestre), a avaliação possui formato diferente e é realizada separadamente.',
       movimentos: [

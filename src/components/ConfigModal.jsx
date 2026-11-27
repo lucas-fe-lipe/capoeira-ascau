@@ -78,7 +78,6 @@ export default function ConfigModal({
         </div>
 
         <div className="divide-y divide-zinc-200 dark:divide-zinc-800 mt-2">
-          {/* Tema Escuro / Claro */}
           <label className="flex items-center justify-between py-4 cursor-pointer">
             <div>
               <p className="text-sm font-medium">Tema claro</p>
@@ -94,7 +93,6 @@ export default function ConfigModal({
             />
           </label>
 
-          {/* Opção de Modo Administrador (apenas para lucasfelipe.np@gmail.com e admins cadastrados) */}
           {podeSerAdmin && (
             <div className="py-4 space-y-4">
               <label className="flex items-center justify-between cursor-pointer">
@@ -112,7 +110,6 @@ export default function ConfigModal({
                 />
               </label>
 
-              {/* Gerenciamento de outros administradores quando ativado */}
               {modoAdmin && isSuperAdmin && (
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                   <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">

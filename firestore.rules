@@ -17,18 +17,15 @@ service cloud.firestore {
       return isSuperAdmin() || isExtraAdmin();
     }
 
-    // Dados pessoais e progresso de cada aluno
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Lista de e-mails administradores (apenas o admin principal edita)
     match /config/admins {
       allow read: if request.auth != null;
       allow write: if isSuperAdmin();
     }
 
-    // Vídeos e textos dos movimentos (todos leem; apenas administradores editam)
     match /movimentos/{movimentoId} {
       allow read: if true;
       allow write: if isAdmin();

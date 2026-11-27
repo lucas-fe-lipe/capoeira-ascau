@@ -78,7 +78,6 @@ export default function MovementModal({
         </div>
 
         <div className="mt-4 space-y-4">
-          {/* Área do Vídeo */}
           {videoEmbed ? (
             <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-zinc-200 dark:border-zinc-800">
               <iframe
@@ -98,14 +97,12 @@ export default function MovementModal({
             </div>
           )}
 
-          {/* Texto explicativo */}
           {!modoAdmin && (
             <div className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
               {textoExibido || 'Nenhuma observação cadastrada para este movimento ainda.'}
             </div>
           )}
 
-          {/* Edição direta pelo Administrador */}
           {modoAdmin && (
             <form
               onSubmit={handleSalvarAdmin}

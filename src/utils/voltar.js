@@ -1,5 +1,3 @@
-// Intercepta o botão "voltar" do celular e o gesto lateral de voltar:
-// fecha pop-ups, menus laterais ou páginas internas antes de sair do app.
 export function criarVoltar(win, agendar = (f) => setTimeout(f, 0)) {
   const pilha = [];
   let seq = 0;

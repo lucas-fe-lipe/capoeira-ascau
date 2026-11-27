@@ -153,7 +153,6 @@ export default function EditProfileModal({ isOpen, onClose, user, perfil, onProf
         )}
 
         <form onSubmit={handleSalvar} className="space-y-4">
-          {/* Foto de perfil com compressão automática */}
           <div className="flex flex-col items-center gap-3">
             <div
               onClick={() => fileRef.current?.click()}
@@ -189,7 +188,6 @@ export default function EditProfileModal({ isOpen, onClose, user, perfil, onProf
             />
           </div>
 
-          {/* Nome */}
           <div>
             <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               Nome ou Apelido de Capoeira
@@ -203,7 +201,6 @@ export default function EditProfileModal({ isOpen, onClose, user, perfil, onProf
             />
           </div>
 
-          {/* Aniversário (ano opcional) */}
           <div>
             <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               Aniversário (ano opcional)
@@ -260,7 +257,6 @@ export default function EditProfileModal({ isOpen, onClose, user, perfil, onProf
           </button>
         </form>
 
-        {/* Excluir conta */}
         <div className="mt-6 pt-4 border-t border-zinc-200 dark:border-zinc-800">
           <button
             type="button"
