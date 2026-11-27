@@ -58,9 +58,9 @@ export default function CordaDetalhes({
                   cordaTitulo: corda.titulo,
                 })
               }
-              className="w-full flex items-center justify-between gap-2 px-3 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 text-left transition-colors"
+              className="w-full min-h-[39px] flex items-center justify-between gap-2 px-3 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 text-left transition-colors"
             >
-              <div className="flex items-baseline gap-2 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[11px] font-bold text-zinc-400 w-4 shrink-0 leading-tight">
                   {idx + 1}.
                 </span>
