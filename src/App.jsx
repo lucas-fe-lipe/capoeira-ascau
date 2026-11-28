@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import {
   doc,
@@ -23,6 +23,7 @@ import Home from './pages/Home';
 import MovimentosCorda from './pages/MovimentosCorda';
 import CordaDetalhes from './pages/CordaDetalhes';
 import TreinarCorda from './pages/TreinarCorda';
+import Notificacoes from './pages/Notificacoes';
 
 const SUPER_ADMIN_EMAIL = 'lucasfelipe.np@gmail.com';
 
@@ -36,6 +37,7 @@ export default function App() {
   const [rightMenuOpen, setRightMenuOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
   const [adminUsersOpen, setAdminUsersOpen] = useState(false);
+  const [editProfileDiretoOpen, setEditProfileDiretoOpen] = useState(false);
 
   const [tela, setTela] = useState('home');
   const [cordaAtiva, setCordaAtiva] = useState(null);
@@ -52,6 +54,7 @@ export default function App() {
 
   const [movimentosDb, setMovimentosDb] = useState({});
   const [eventosDb, setEventosDb] = useState([]);
+  const [notificacoesDb, setNotificacoesDb] = useState([]);
   const [adminEmails, setAdminEmails] = useState([]);
   const [modoAdmin, setModoAdmin] = useState(false);
 
@@ -64,6 +67,7 @@ export default function App() {
   useVoltar(tela === 'cordas', voltarParaHome);
   useVoltar(tela === 'detalhes', () => setTela('cordas'));
   useVoltar(tela === 'treinar', () => setTela('detalhes'));
+  useVoltar(tela === 'notificacoes', voltarParaHome);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -86,6 +90,7 @@ export default function App() {
       setPerfilCarregado(false);
       if (!u) {
         setPerfil(null);
+        setNotificacoesDb([]);
         setModoAdmin(false);
         setAdminUsersOpen(false);
       }
@@ -126,6 +131,27 @@ export default function App() {
       () => {
         setPerfilCarregado(true);
       }
+    );
+    return () => unsub();
+  }, [user]);
+
+  useEffect(() => {
+    if (!firebaseConfigurado || !user) return undefined;
+    const unsub = onSnapshot(
+      collection(db, 'users', user.uid, 'notificacoes'),
+      (snap) => {
+        const lista = [];
+        snap.forEach((d) => {
+          lista.push({ id: d.id, ...d.data() });
+        });
+        lista.sort((a, b) => {
+          const ta = a.criadoEmIso || '';
+          const tb = b.criadoEmIso || '';
+          return tb.localeCompare(ta);
+        });
+        setNotificacoesDb(lista);
+      },
+      () => setNotificacoesDb([])
     );
     return () => unsub();
   }, [user]);
@@ -172,6 +198,11 @@ export default function App() {
     );
     return () => unsub();
   }, [user]);
+
+  const naoLidasCount = useMemo(
+    () => notificacoesDb.filter((n) => !n.lida).length,
+    [notificacoesDb]
+  );
 
   const emailUsuario = (user?.email || '').toLowerCase();
   const isSuperAdmin = emailUsuario === SUPER_ADMIN_EMAIL;
@@ -240,7 +271,7 @@ export default function App() {
           type="button"
           onClick={() => setRightMenuOpen(true)}
           aria-label="Abrir menu"
-          className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-zinc-200/70 dark:hover:bg-zinc-800/70 transition-colors"
+          className="relative w-9 h-9 rounded-xl flex items-center justify-center hover:bg-zinc-200/70 dark:hover:bg-zinc-800/70 transition-colors"
         >
           <svg
             className="w-5 h-5"
@@ -251,6 +282,12 @@ export default function App() {
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
           </svg>
+          {naoLidasCount > 0 && (
+            <span
+              aria-label={`${naoLidasCount} notificação(ões) não lida(s)`}
+              className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600"
+            />
+          )}
         </button>
       </header>
 
@@ -300,6 +337,16 @@ export default function App() {
             movimentosDb={movimentosDb}
           />
         )}
+
+        {tela === 'notificacoes' && (
+          <Notificacoes
+            onVoltar={voltarParaHome}
+            user={user}
+            notificacoes={notificacoesDb}
+            onAbrirEditarPerfil={() => setEditProfileDiretoOpen(true)}
+            onAbrirLogin={() => setLeftMenuOpen(true)}
+          />
+        )}
       </main>
 
       <Sidebar
@@ -313,6 +360,8 @@ export default function App() {
         isOpen={rightMenuOpen}
         onClose={() => setRightMenuOpen(false)}
         onOpenConfig={() => setConfigOpen(true)}
+        onAbrirNotificacoes={() => setTela('notificacoes')}
+        naoLidasCount={naoLidasCount}
         modoAdmin={adminAtivo}
         onAbrirPerfisAdmin={() => setAdminUsersOpen(true)}
       />
@@ -337,11 +386,11 @@ export default function App() {
       />
 
       <EditProfileModal
-        isOpen={precisaCompletarPerfil}
-        onClose={() => {}}
+        isOpen={precisaCompletarPerfil || editProfileDiretoOpen}
+        onClose={() => setEditProfileDiretoOpen(false)}
         user={user}
         perfil={perfil}
-        obrigatorio={true}
+        obrigatorio={precisaCompletarPerfil}
       />
 
       <InstallPromptModal />

@@ -4,6 +4,8 @@ export default function RightMenu({
   isOpen,
   onClose,
   onOpenConfig,
+  onAbrirNotificacoes,
+  naoLidasCount = 0,
   modoAdmin = false,
   onAbrirPerfisAdmin,
 }) {
@@ -33,6 +35,25 @@ export default function RightMenu({
         </div>
 
         <div className="flex-1 pt-3 space-y-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onAbrirNotificacoes();
+            }}
+            className="w-full py-2.5 px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm font-medium text-left flex items-center justify-between transition-colors"
+          >
+            <span>Notificações</span>
+            <span className="flex items-center gap-2">
+              {naoLidasCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white leading-none">
+                  {naoLidasCount}
+                </span>
+              )}
+              <span className="text-zinc-400">›</span>
+            </span>
+          </button>
+
           {modoAdmin && (
             <button
               type="button"

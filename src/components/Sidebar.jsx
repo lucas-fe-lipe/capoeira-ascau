@@ -10,12 +10,14 @@ import { auth, firebaseConfigurado } from '../services/firebase';
 import {
   getNomeExibicaoPerfil,
   getTextoGeneroPerfil,
+  getGraduacaoAscauInfo,
   isGrupoAscau,
 } from '../data/graduacoesData';
 import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 import Avatar from './Avatar';
+import VerifiedBadge from './VerifiedBadge';
 import EditProfileModal from './EditProfileModal';
 
 export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdated }) {
@@ -92,7 +94,10 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
   const textoGenero = getTextoGeneroPerfil(perfil);
   const aniv = perfil?.aniversario;
   const textoAniv = aniv?.dia && aniv?.mes ? `${aniv.dia}/${aniv.mes}${aniv.ano ? `/${aniv.ano}` : ''}` : '';
-  const pertenceAscau = isGrupoAscau(perfil);
+  const infoAscau = isGrupoAscau(perfil)
+    ? getGraduacaoAscauInfo(perfil?.graduacaoId || perfil?.graduacao, perfil?.genero)
+    : null;
+  const graduacaoExibicao = infoAscau ? infoAscau.label : perfil?.graduacao || '';
 
   return (
     <>
@@ -134,21 +139,10 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
               </button>
 
               <div className="w-full">
-                <p className="font-bold text-base break-words">{nomeExibicao}</p>
-
-                {pertenceAscau && (
-                  <div className="mt-1.5 flex justify-center">
-                    {perfil?.verificado ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                        ✓ Perfil verificado
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                        Aguardando verificação
-                      </span>
-                    )}
-                  </div>
-                )}
+                <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                  <p className="font-bold text-base break-words">{nomeExibicao}</p>
+                  <VerifiedBadge perfil={perfil} size="w-4 h-4" />
+                </div>
 
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1.5">{user.email}</p>
 
@@ -163,9 +157,9 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
                       <span className="text-zinc-400">Grupo:</span> {perfil.grupo}
                     </p>
                   )}
-                  {perfil?.graduacao && (
+                  {graduacaoExibicao && (
                     <p className="text-zinc-600 dark:text-zinc-300">
-                      <span className="text-zinc-400">Graduação:</span> {perfil.graduacao}
+                      <span className="text-zinc-400">Graduação:</span> {graduacaoExibicao}
                     </p>
                   )}
                   {perfil?.mestreProfessor && (
@@ -317,9 +311,12 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
             <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-zinc-800 border-4 border-zinc-700 overflow-hidden flex items-center justify-center shadow-2xl">
               <Avatar src={fotoExibicao} iconSize="w-28 h-28" />
             </div>
-            <p className="text-white font-bold text-lg mt-5 text-center">{nomeExibicao}</p>
-            {perfil?.graduacao && (
-              <p className="text-zinc-300 text-xs mt-1">{perfil.graduacao}</p>
+            <div className="flex items-center justify-center gap-1.5 mt-5">
+              <p className="text-white font-bold text-lg text-center">{nomeExibicao}</p>
+              <VerifiedBadge perfil={perfil} size="w-5 h-5" />
+            </div>
+            {graduacaoExibicao && (
+              <p className="text-zinc-300 text-xs mt-1">{graduacaoExibicao}</p>
             )}
             <button
               type="button"

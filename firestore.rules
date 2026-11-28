@@ -46,6 +46,19 @@ service cloud.firestore {
         )
       );
       allow delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
+
+      match /notificacoes/{notifId} {
+        allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+        allow create: if isAdmin();
+        allow update: if request.auth != null && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida', 'lidaEm'])
+          )
+        );
+        allow delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      }
     }
 
     match /config/admins {

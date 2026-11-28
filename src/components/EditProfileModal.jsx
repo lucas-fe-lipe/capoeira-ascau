@@ -553,12 +553,6 @@ export default function EditProfileModal({
                       <strong className="text-zinc-800 dark:text-zinc-200">
                         {infoAscauSelecionada.titulo}
                       </strong>
-                      {perfil?.verificado &&
-                      (perfil?.grupo || '').toUpperCase() === 'ASCAU' &&
-                      (perfil?.graduacaoId === graduacaoAscauId ||
-                        perfil?.graduacao === infoAscauSelecionada.label)
-                        ? ' (perfil verificado).'
-                        : ' (válido após verificação do administrador).'}
                     </p>
                   </div>
                 )}

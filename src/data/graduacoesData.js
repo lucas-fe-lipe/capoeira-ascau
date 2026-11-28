@@ -11,6 +11,18 @@ export const CORES_CORDA_TOM = {
   cinza: '#737373',
 };
 
+const ORDEM_CORES_CORDA = [
+  { hex: CORES_CORDA_TOM.branca, nome: 'Branco', rank: 1 },
+  { hex: CORES_CORDA_TOM.amarela, nome: 'Amarelo', rank: 2 },
+  { hex: CORES_CORDA_TOM.azulClaro, nome: 'Azul Claro', rank: 3 },
+  { hex: CORES_CORDA_TOM.azul, nome: 'Azul', rank: 4 },
+  { hex: CORES_CORDA_TOM.verde, nome: 'Verde', rank: 5 },
+  { hex: CORES_CORDA_TOM.roxa, nome: 'Roxo', rank: 6 },
+  { hex: CORES_CORDA_TOM.marrom, nome: 'Marrom', rank: 7 },
+  { hex: CORES_CORDA_TOM.preta, nome: 'Preto', rank: 8 },
+  { hex: CORES_CORDA_TOM.vermelha, nome: 'Vermelho', rank: 9 },
+];
+
 export const OPCOES_GENERO = [
   { id: 'masculino', label: 'Masculino' },
   { id: 'feminino', label: 'Feminino' },
@@ -33,83 +45,83 @@ export const GRADUACOES_ASCAU_INFANTIL = [
   {
     id: 'inf-1',
     categoria: 'infantil',
-    baseNome: '1. Corda Branca',
+    baseNome: 'Corda Branca',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca],
-    aliases: ['corda branca'],
+    aliases: ['1. corda branca', 'corda branca'],
   },
   {
     id: 'inf-2',
     categoria: 'infantil',
-    baseNome: '2. Ponta Amarela',
+    baseNome: 'Ponta Amarela',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca, CORES_CORDA_TOM.amarela],
-    aliases: ['ponta amarela'],
+    aliases: ['2. ponta amarela', 'ponta amarela'],
   },
   {
     id: 'inf-3',
     categoria: 'infantil',
-    baseNome: '3. Ponta Amarela e Azul Claro',
+    baseNome: 'Ponta Amarela e Azul Claro',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca, CORES_CORDA_TOM.amarela, CORES_CORDA_TOM.azulClaro],
-    aliases: ['ponta amarela e azul claro'],
+    aliases: ['3. ponta amarela e azul claro', 'ponta amarela e azul claro'],
   },
   {
     id: 'inf-4',
     categoria: 'infantil',
-    baseNome: '4. Ponta Azul Claro',
+    baseNome: 'Ponta Azul Claro',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca, CORES_CORDA_TOM.azulClaro],
-    aliases: ['ponta azul claro'],
+    aliases: ['4. ponta azul claro', 'ponta azul claro'],
   },
   {
     id: 'inf-5',
     categoria: 'infantil',
-    baseNome: '5. C. Branca e Amarela',
+    baseNome: 'Corda Branca e Amarela',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca, CORES_CORDA_TOM.amarela],
-    aliases: ['corda branca e amarela', 'c. branca e amarela'],
+    aliases: ['5. c. branca e amarela', 'c. branca e amarela', 'corda branca e amarela'],
   },
   {
     id: 'inf-6',
     categoria: 'infantil',
-    baseNome: '6. C. Amarela',
+    baseNome: 'Corda Amarela',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.amarela],
-    aliases: ['corda amarela', 'c. amarela'],
+    aliases: ['6. c. amarela', 'c. amarela', 'corda amarela'],
   },
   {
     id: 'inf-7',
     categoria: 'infantil',
-    baseNome: '7. C. Branca e Azul Claro',
+    baseNome: 'Corda Branca e Azul Claro',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca, CORES_CORDA_TOM.azulClaro],
-    aliases: ['corda branca e azul claro', 'c. branca e azul claro'],
+    aliases: ['7. c. branca e azul claro', 'c. branca e azul claro', 'corda branca e azul claro'],
   },
   {
     id: 'inf-8',
     categoria: 'infantil',
-    baseNome: '8. C. Amarela e Azul Claro',
+    baseNome: 'Corda Amarela e Azul Claro',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.amarela, CORES_CORDA_TOM.azulClaro],
-    aliases: ['corda amarela e azul claro', 'c. amarela e azul claro'],
+    aliases: ['8. c. amarela e azul claro', 'c. amarela e azul claro', 'corda amarela e azul claro'],
   },
   {
     id: 'inf-9',
     categoria: 'infantil',
-    baseNome: '9. C. Azul Claro',
+    baseNome: 'Corda Azul Claro',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.azulClaro],
-    aliases: ['corda azul claro', 'c. azul claro'],
+    aliases: ['9. c. azul claro', 'c. azul claro', 'corda azul claro'],
   },
 ];
 
@@ -117,7 +129,7 @@ export const GRADUACOES_ASCAU_ADULTO = [
   {
     id: 'adu-1',
     categoria: 'adulto',
-    baseNome: '1. Corda Branca',
+    baseNome: 'Corda Branca',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca],
@@ -126,25 +138,25 @@ export const GRADUACOES_ASCAU_ADULTO = [
   {
     id: 'adu-2',
     categoria: 'adulto',
-    baseNome: '2. C. Branca e Amarela',
+    baseNome: 'Corda Branca e Amarela',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.branca, CORES_CORDA_TOM.amarela],
-    aliases: ['2. c. branca e amarela'],
+    aliases: ['2. c. branca e amarela', 'c. branca e amarela'],
   },
   {
     id: 'adu-3',
     categoria: 'adulto',
-    baseNome: '3. C. Amarela',
+    baseNome: 'Corda Amarela',
     temTituloProprio: false,
     titulos: TITULO_ALUNO,
     cores: [CORES_CORDA_TOM.amarela],
-    aliases: ['3. c. amarela'],
+    aliases: ['3. c. amarela', 'c. amarela'],
   },
   {
     id: 'adu-4',
     categoria: 'adulto',
-    baseNome: '4. C. Amarela e Azul',
+    baseNome: 'Corda Amarela e Azul',
     temTituloProprio: true,
     titulos: {
       masculino: 'Est. a Graduado',
@@ -152,12 +164,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Est. a Graduado(a)',
     },
     cores: [CORES_CORDA_TOM.amarela, CORES_CORDA_TOM.azul],
-    aliases: ['corda amarela e azul (est. a graduado)', '4. c. amarela e azul'],
+    aliases: [
+      '4. c. amarela e azul (est. a graduado)',
+      '4. c. amarela e azul (est. a graduada)',
+      '4. c. amarela e azul (est. a graduado(a))',
+      '4. c. amarela e azul',
+    ],
   },
   {
     id: 'adu-5',
     categoria: 'adulto',
-    baseNome: '5. C. Azul',
+    baseNome: 'Corda Azul',
     temTituloProprio: true,
     titulos: {
       masculino: 'Graduado',
@@ -165,12 +182,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Graduado(a)',
     },
     cores: [CORES_CORDA_TOM.azul],
-    aliases: ['corda azul (graduado)', '5. c. azul'],
+    aliases: [
+      '5. c. azul (graduado)',
+      '5. c. azul (graduada)',
+      '5. c. azul (graduado(a))',
+      '5. c. azul',
+    ],
   },
   {
     id: 'adu-6',
     categoria: 'adulto',
-    baseNome: '6. C. Azul e Verde',
+    baseNome: 'Corda Azul e Verde',
     temTituloProprio: true,
     titulos: {
       masculino: 'Est. a Instrutor',
@@ -178,12 +200,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Est. a Instrutor(a)',
     },
     cores: [CORES_CORDA_TOM.azul, CORES_CORDA_TOM.verde],
-    aliases: ['corda azul e verde (est. a instrutor)', '6. c. azul e verde'],
+    aliases: [
+      '6. c. azul e verde (est. a instrutor)',
+      '6. c. azul e verde (est. a instrutora)',
+      '6. c. azul e verde (est. a instrutor(a))',
+      '6. c. azul e verde',
+    ],
   },
   {
     id: 'adu-7',
     categoria: 'adulto',
-    baseNome: '7. C. Verde',
+    baseNome: 'Corda Verde',
     temTituloProprio: true,
     titulos: {
       masculino: 'Instrutor',
@@ -191,12 +218,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Instrutor(a)',
     },
     cores: [CORES_CORDA_TOM.verde],
-    aliases: ['corda verde (instrutor)', '7. c. verde'],
+    aliases: [
+      '7. c. verde (instrutor)',
+      '7. c. verde (instrutora)',
+      '7. c. verde (instrutor(a))',
+      '7. c. verde',
+    ],
   },
   {
     id: 'adu-8',
     categoria: 'adulto',
-    baseNome: '8. C. Verde e Roxa',
+    baseNome: 'Corda Verde e Roxa',
     temTituloProprio: true,
     titulos: {
       masculino: 'Est. a Professor',
@@ -204,12 +236,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Est. a Professor(a)',
     },
     cores: [CORES_CORDA_TOM.verde, CORES_CORDA_TOM.roxa],
-    aliases: ['corda verde e roxa (est. a professor)', '8. c. verde e roxa'],
+    aliases: [
+      '8. c. verde e roxa (est. a professor)',
+      '8. c. verde e roxa (est. a professora)',
+      '8. c. verde e roxa (est. a professor(a))',
+      '8. c. verde e roxa',
+    ],
   },
   {
     id: 'adu-9',
     categoria: 'adulto',
-    baseNome: '9. C. Roxa',
+    baseNome: 'Corda Roxa',
     temTituloProprio: true,
     titulos: {
       masculino: 'Professor',
@@ -217,12 +254,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Professor(a)',
     },
     cores: [CORES_CORDA_TOM.roxa],
-    aliases: ['corda roxa (professor)', '9. c. roxa'],
+    aliases: [
+      '9. c. roxa (professor)',
+      '9. c. roxa (professora)',
+      '9. c. roxa (professor(a))',
+      '9. c. roxa',
+    ],
   },
   {
     id: 'adu-10',
     categoria: 'adulto',
-    baseNome: '10. C. Roxa e Marrom',
+    baseNome: 'Corda Roxa e Marrom',
     temTituloProprio: true,
     titulos: {
       masculino: 'Est. a Contramestre',
@@ -230,12 +272,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Est. a Contramestre(a)',
     },
     cores: [CORES_CORDA_TOM.roxa, CORES_CORDA_TOM.marrom],
-    aliases: ['corda roxa e marrom (est. a contramestre)', '10. c. roxa e marrom'],
+    aliases: [
+      '10. c. roxa e marrom (est. a contramestre)',
+      '10. c. roxa e marrom (est. a contramestra)',
+      '10. c. roxa e marrom (est. a contramestre(a))',
+      '10. c. roxa e marrom',
+    ],
   },
   {
     id: 'adu-11',
     categoria: 'adulto',
-    baseNome: '11. C. Marrom',
+    baseNome: 'Corda Marrom',
     temTituloProprio: true,
     titulos: {
       masculino: 'Contramestre',
@@ -243,12 +290,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Contramestre(a)',
     },
     cores: [CORES_CORDA_TOM.marrom],
-    aliases: ['corda marrom (contramestre)', '11. c. marrom'],
+    aliases: [
+      '11. c. marrom (contramestre)',
+      '11. c. marrom (contramestra)',
+      '11. c. marrom (contramestre(a))',
+      '11. c. marrom',
+    ],
   },
   {
     id: 'adu-12',
     categoria: 'adulto',
-    baseNome: '12. C. Marrom e Preta',
+    baseNome: 'Corda Marrom e Preta',
     temTituloProprio: true,
     titulos: {
       masculino: 'Est. a Mestrando',
@@ -256,12 +308,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Est. a Mestrando(a)',
     },
     cores: [CORES_CORDA_TOM.marrom, CORES_CORDA_TOM.preta],
-    aliases: ['corda marrom e preta (est. a mestrando)', '12. c. marrom e preta'],
+    aliases: [
+      '12. c. marrom e preta (est. a mestrando)',
+      '12. c. marrom e preta (est. a mestranda)',
+      '12. c. marrom e preta (est. a mestrando(a))',
+      '12. c. marrom e preta',
+    ],
   },
   {
     id: 'adu-13',
     categoria: 'adulto',
-    baseNome: '13. C. Preta',
+    baseNome: 'Corda Preta',
     temTituloProprio: true,
     titulos: {
       masculino: 'Mestrando',
@@ -269,12 +326,17 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Mestrando(a)',
     },
     cores: [CORES_CORDA_TOM.preta],
-    aliases: ['corda preta (mestrando)', '13. c. preta'],
+    aliases: [
+      '13. c. preta (mestrando)',
+      '13. c. preta (mestranda)',
+      '13. c. preta (mestrando(a))',
+      '13. c. preta',
+    ],
   },
   {
     id: 'adu-14',
     categoria: 'adulto',
-    baseNome: '14. C. Vermelha',
+    baseNome: 'Corda Vermelha',
     temTituloProprio: true,
     titulos: {
       masculino: 'Mestre',
@@ -282,7 +344,12 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Mestre(a)',
     },
     cores: [CORES_CORDA_TOM.vermelha],
-    aliases: ['corda vermelha (mestre)', '14. c. vermelha'],
+    aliases: [
+      '14. c. vermelha (mestre)',
+      '14. c. vermelha (mestra)',
+      '14. c. vermelha (mestre(a))',
+      '14. c. vermelha',
+    ],
   },
   {
     id: 'adu-cinza',
@@ -295,7 +362,12 @@ export const GRADUACOES_ASCAU_ADULTO = [
       outro: 'Estagiário(a)',
     },
     cores: [CORES_CORDA_TOM.cinza],
-    aliases: ['corda cinza (estagiário)', 'corda cinza'],
+    aliases: [
+      'corda cinza (estagiário)',
+      'corda cinza (estagiária)',
+      'corda cinza (estagiário(a))',
+      'corda cinza',
+    ],
   },
 ];
 
@@ -352,6 +424,45 @@ export function getGraduacaoAscauInfo(graduacaoOuId, genero = 'masculino') {
 
 export function isGrupoAscau(perfil) {
   return (perfil?.grupo || '').trim().toUpperCase() === 'ASCAU';
+}
+
+/**
+ * Retorna { hex, nome } do selo de verificação quando o perfil está verificado.
+ * - Não verificado: null (nada aparece)
+ * - Grupo diferente de ASCAU ou Estagiário (Corda Cinza): Cinza
+ * - ASCAU: cor mais alta da corda (branco < amarelo < azul claro < azul < verde < roxo < marrom < preto < vermelho)
+ */
+export function getCorSeloVerificado(perfil) {
+  if (!perfil?.verificado) return null;
+
+  if (!isGrupoAscau(perfil)) {
+    return { hex: CORES_CORDA_TOM.cinza, nome: 'Cinza' };
+  }
+
+  const info = getGraduacaoAscauInfo(perfil.graduacaoId || perfil.graduacao, perfil.genero);
+  if (!info || !Array.isArray(info.cores) || info.cores.length === 0) {
+    return { hex: CORES_CORDA_TOM.cinza, nome: 'Cinza' };
+  }
+
+  if (info.id === 'adu-cinza' || info.cores.includes(CORES_CORDA_TOM.cinza)) {
+    return { hex: CORES_CORDA_TOM.cinza, nome: 'Cinza' };
+  }
+
+  let maior = null;
+  info.cores.forEach((corHex) => {
+    const encontrada = ORDEM_CORES_CORDA.find(
+      (item) => item.hex.toLowerCase() === String(corHex).toLowerCase()
+    );
+    if (encontrada && (!maior || encontrada.rank > maior.rank)) {
+      maior = encontrada;
+    }
+  });
+
+  if (maior) {
+    return { hex: maior.hex, nome: maior.nome };
+  }
+
+  return { hex: CORES_CORDA_TOM.cinza, nome: 'Cinza' };
 }
 
 export function getTituloValidoPerfil(perfil) {
