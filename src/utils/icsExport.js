@@ -6,6 +6,28 @@ function escapeIcsText(str) {
     .replace(/\r?\n/g, '\\n');
 }
 
+export function getDataLocalStr(diasOffset = 0) {
+  const dt = new Date();
+  dt.setDate(dt.getDate() + diasOffset);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getDataFimEfetiva(ev) {
+  if (!ev) return '';
+  const inicio = ev.data || '';
+  const fim = ev.dataFim || '';
+  return fim && fim >= inicio ? fim : inicio;
+}
+
+export function isEventoImagemExpirada(ev, diasLimite = 30) {
+  const dataFinal = getDataFimEfetiva(ev);
+  if (!dataFinal) return false;
+  return dataFinal < getDataLocalStr(-diasLimite);
+}
+
 function formatIcsDateTime(dataStr, horarioStr, addHours = 0) {
   // dataStr: YYYY-MM-DD, horarioStr: HH:MM
   const [y, m, d] = (dataStr || '2026-01-01').split('-').map(Number);
@@ -33,8 +55,9 @@ export function exportarEventosParaIcs(eventos, nomeArquivo = 'agenda-eventos-ca
 
   eventos.forEach((ev, idx) => {
     const uid = `${ev.id || idx}-${ev.data || 'evento'}@capoeira-ascau`;
+    const dataFinal = getDataFimEfetiva(ev) || ev.data;
     const dtStart = formatIcsDateTime(ev.data, ev.horario, 0);
-    const dtEnd = formatIcsDateTime(ev.data, ev.horario, 2);
+    const dtEnd = formatIcsDateTime(dataFinal, ev.horario, 2);
 
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${uid}`);
@@ -77,6 +100,24 @@ export function formatarDataCurtaBr(dataStr) {
   const parts = dataStr.split('-');
   if (parts.length !== 3) return dataStr;
   return `${parts[2]}/${parts[1]}`;
+}
+
+export function formatarPeriodoEventoBr(ev) {
+  if (!ev?.data) return '';
+  const fim = getDataFimEfetiva(ev);
+  if (fim && fim > ev.data) {
+    return `${formatarDataBr(ev.data)} a ${formatarDataBr(fim)}`;
+  }
+  return formatarDataBr(ev.data);
+}
+
+export function formatarPeriodoEventoCurto(ev) {
+  if (!ev?.data) return '';
+  const fim = getDataFimEfetiva(ev);
+  if (fim && fim > ev.data) {
+    return `${formatarDataCurtaBr(ev.data)} a ${formatarDataCurtaBr(fim)}`;
+  }
+  return formatarDataCurtaBr(ev.data);
 }
 
 export function isCorClara(hexColor) {

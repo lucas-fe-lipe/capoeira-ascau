@@ -2,6 +2,9 @@ import { useState, useMemo } from 'react';
 import {
   exportarEventosParaIcs,
   formatarDataBr,
+  formatarPeriodoEventoBr,
+  getDataFimEfetiva,
+  getDataLocalStr,
 } from '../utils/icsExport';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
@@ -23,6 +26,29 @@ const NOMES_MESES = [
 
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+function listarDatasNoIntervalo(inicioStr, fimStr) {
+  if (!inicioStr) return [];
+  const final = fimStr && fimStr >= inicioStr ? fimStr : inicioStr;
+  const [yi, mi, di] = inicioStr.split('-').map(Number);
+  const [yf, mf, df] = final.split('-').map(Number);
+  if (!yi || !mi || !di || !yf || !mf || !df) return [inicioStr];
+
+  const cursor = new Date(yi, mi - 1, di);
+  const limite = new Date(yf, mf - 1, df);
+  const datas = [];
+  let guarda = 0;
+
+  while (cursor <= limite && guarda < 366) {
+    const y = cursor.getFullYear();
+    const m = String(cursor.getMonth() + 1).padStart(2, '0');
+    const d = String(cursor.getDate()).padStart(2, '0');
+    datas.push(`${y}-${m}-${d}`);
+    cursor.setDate(cursor.getDate() + 1);
+    guarda += 1;
+  }
+  return datas;
+}
+
 export default function CalendarioEventosModal({
   isOpen,
   onClose,
@@ -40,8 +66,11 @@ export default function CalendarioEventosModal({
     const mapa = {};
     eventos.forEach((ev) => {
       if (!ev.data) return;
-      if (!mapa[ev.data]) mapa[ev.data] = [];
-      mapa[ev.data].push(ev);
+      const dias = listarDatasNoIntervalo(ev.data, getDataFimEfetiva(ev));
+      dias.forEach((diaStr) => {
+        if (!mapa[diaStr]) mapa[diaStr] = [];
+        mapa[diaStr].push(ev);
+      });
     });
     return mapa;
   }, [eventos]);
@@ -65,19 +94,25 @@ export default function CalendarioEventosModal({
     return celulas;
   }, [anoAtual, mesAtual, eventosPorData]);
 
-  const prefixoMes = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}`;
+  const primeiroDiaMesStr = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}-01`;
+  const ultimoDiaMesStr = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}-${String(
+    new Date(anoAtual, mesAtual + 1, 0).getDate()
+  ).padStart(2, '0')}`;
+
   const eventosLista = useMemo(() => {
     if (diaSelecionado) {
       return eventosPorData[diaSelecionado] || [];
     }
-    return eventos.filter((ev) => (ev.data || '').startsWith(prefixoMes));
-  }, [diaSelecionado, eventos, eventosPorData, prefixoMes]);
+    return eventos.filter((ev) => {
+      if (!ev.data) return false;
+      const fim = getDataFimEfetiva(ev);
+      return ev.data <= ultimoDiaMesStr && fim >= primeiroDiaMesStr;
+    });
+  }, [diaSelecionado, eventos, eventosPorData, primeiroDiaMesStr, ultimoDiaMesStr]);
 
   if (!isOpen) return null;
 
-  const hojeStr = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(
-    hoje.getDate()
-  ).padStart(2, '0')}`;
+  const hojeStr = getDataLocalStr(0);
 
   const irMesAnterior = () => {
     setDiaSelecionado(null);
@@ -264,7 +299,7 @@ export default function CalendarioEventosModal({
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold truncate">{ev.nome}</p>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
-                    {formatarDataBr(ev.data)} às {ev.horario}
+                    {formatarPeriodoEventoBr(ev)} às {ev.horario}
                     {ev.local ? ` • ${ev.local}` : ''}
                   </p>
                 </div>

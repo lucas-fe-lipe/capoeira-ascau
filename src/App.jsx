@@ -1,14 +1,17 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import {
   doc,
   onSnapshot,
   setDoc,
+  updateDoc,
+  serverTimestamp,
   collection,
 } from 'firebase/firestore';
 import { auth, db, firebaseConfigurado } from './services/firebase';
 import { TODAS_CORDAS } from './data/cordasData';
 import { isPerfilCompleto } from './data/graduacoesData';
+import { isEventoImagemExpirada } from './utils/icsExport';
 import { notificar } from './utils/toast';
 import useVoltar from './hooks/useVoltar';
 import Avatar from './components/Avatar';
@@ -57,6 +60,7 @@ export default function App() {
   const [notificacoesDb, setNotificacoesDb] = useState([]);
   const [adminEmails, setAdminEmails] = useState([]);
   const [modoAdmin, setModoAdmin] = useState(false);
+  const imagensLimpasRef = useRef(new Set());
 
   const voltarParaHome = () => {
     setInfantilAberto(false);
@@ -208,6 +212,23 @@ export default function App() {
   const isSuperAdmin = emailUsuario === SUPER_ADMIN_EMAIL;
   const podeSerAdmin = Boolean(emailUsuario) && (isSuperAdmin || adminEmails.includes(emailUsuario));
   const adminAtivo = podeSerAdmin && modoAdmin;
+
+  // Remove automaticamente a imagem de eventos que já passaram há mais de 30 dias para economizar espaço no Firebase
+  useEffect(() => {
+    if (!firebaseConfigurado || !podeSerAdmin || eventosDb.length === 0) return;
+
+    eventosDb.forEach((ev) => {
+      if (ev.imagem && isEventoImagemExpirada(ev, 30) && !imagensLimpasRef.current.has(ev.id)) {
+        imagensLimpasRef.current.add(ev.id);
+        updateDoc(doc(db, 'eventos', ev.id), {
+          imagem: '',
+          atualizadoEm: serverTimestamp(),
+        }).catch(() => {
+          imagensLimpasRef.current.delete(ev.id);
+        });
+      }
+    });
+  }, [podeSerAdmin, eventosDb]);
 
   const precisaCompletarPerfil = Boolean(
     firebaseConfigurado && user && perfilCarregado && !isPerfilCompleto(perfil)

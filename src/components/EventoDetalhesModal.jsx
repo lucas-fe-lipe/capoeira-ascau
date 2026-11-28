@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import {
-  formatarDataBr,
+  formatarPeriodoEventoBr,
   isCorClara,
+  isEventoImagemExpirada,
   exportarEventosParaIcs,
 } from '../utils/icsExport';
 import { traduzirErroFirebase } from '../utils/firebaseErrors';
@@ -20,12 +21,56 @@ export default function EventoDetalhesModal({
 
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
+  const [baixandoArte, setBaixandoArte] = useState(false);
 
   if (!evento) return null;
 
-  const temImagem = Boolean(evento.imagem);
+  const temImagem = Boolean(evento.imagem) && !isEventoImagemExpirada(evento, 30);
   const corFundo = evento.cor || '#b50000';
   const textoEscuro = isCorClara(corFundo);
+  const periodoEvento = formatarPeriodoEventoBr(evento);
+
+  const handleBaixarArte = async () => {
+    if (!temImagem || baixandoArte) return;
+    setBaixandoArte(true);
+    const nomeArquivo = `${(evento.nome || 'arte-evento')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'arte-evento'}.jpg`;
+
+    try {
+      if (evento.imagem.startsWith('data:image/')) {
+        const a = document.createElement('a');
+        a.href = evento.imagem;
+        a.download = nomeArquivo;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        notificar('Arte do evento baixada!', 'sucesso');
+        return;
+      }
+
+      const resp = await fetch(evento.imagem);
+      if (!resp.ok) throw new Error('Falha ao baixar');
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      notificar('Arte do evento baixada!', 'sucesso');
+    } catch {
+      window.open(evento.imagem, '_blank', 'noopener,noreferrer');
+      notificar('Abrindo arte em nova aba para salvar.', 'info');
+    } finally {
+      setBaixandoArte(false);
+    }
+  };
 
   const handleExcluir = async () => {
     if (!confirmarExclusao) {
@@ -66,12 +111,34 @@ export default function EventoDetalhesModal({
           </button>
 
           {temImagem ? (
-            <div className="w-full bg-zinc-100 dark:bg-zinc-950 flex items-center justify-center">
+            <div className="relative w-full bg-zinc-100 dark:bg-zinc-950 flex items-center justify-center">
               <img
                 src={evento.imagem}
                 alt={evento.nome}
                 className="w-full max-h-[60vh] object-contain"
               />
+              <button
+                type="button"
+                onClick={handleBaixarArte}
+                disabled={baixandoArte}
+                aria-label="Baixar arte do evento"
+                title="Baixar arte"
+                className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-black/70 hover:bg-black/85 active:scale-95 text-white flex items-center justify-center shadow-lg backdrop-blur-xs transition-all disabled:opacity-50"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"
+                  />
+                </svg>
+              </button>
             </div>
           ) : (
             <div
@@ -93,12 +160,12 @@ export default function EventoDetalhesModal({
             </div>
 
             <div className="space-y-2 text-sm">
-              {evento.data && (
+              {periodoEvento && (
                 <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 w-16 shrink-0">
                     Data
                   </span>
-                  <span className="font-medium">{formatarDataBr(evento.data)}</span>
+                  <span className="font-medium">{periodoEvento}</span>
                 </div>
               )}
 

@@ -6,7 +6,7 @@ import {
   normalizarUrlImagemEvento,
 } from '../utils/imageCompress';
 import {
-  formatarDataCurtaBr,
+  formatarPeriodoEventoCurto,
   isCorClara,
 } from '../utils/icsExport';
 import { traduzirErroFirebase } from '../utils/firebaseErrors';
@@ -31,6 +31,8 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
 
   const [nome, setNome] = useState('');
   const [data, setData] = useState('');
+  const [duracaoMultiplosDias, setDuracaoMultiplosDias] = useState(false);
+  const [dataFim, setDataFim] = useState('');
   const [horario, setHorario] = useState('');
   const [local, setLocal] = useState('');
   const [detalhes, setDetalhes] = useState('');
@@ -46,8 +48,14 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
   useEffect(() => {
     if (isOpen) {
       if (eventoParaEditar) {
+        const inicio = eventoParaEditar.data || '';
+        const fim = eventoParaEditar.dataFim || '';
+        const temFimDiferente = Boolean(fim && fim > inicio);
+
         setNome(eventoParaEditar.nome || '');
-        setData(eventoParaEditar.data || '');
+        setData(inicio);
+        setDuracaoMultiplosDias(temFimDiferente);
+        setDataFim(temFimDiferente ? fim : '');
         setHorario(eventoParaEditar.horario || '');
         setLocal(eventoParaEditar.local || '');
         setDetalhes(eventoParaEditar.detalhes || '');
@@ -63,6 +71,8 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
       } else {
         setNome('');
         setData('');
+        setDuracaoMultiplosDias(false);
+        setDataFim('');
         setHorario('');
         setLocal('');
         setDetalhes('');
@@ -107,8 +117,18 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
       return;
     }
     if (!data) {
-      setErro('Informe a data do evento.');
+      setErro('Informe a data de início do evento.');
       return;
+    }
+    if (duracaoMultiplosDias) {
+      if (!dataFim) {
+        setErro('Informe a data de fim do evento.');
+        return;
+      }
+      if (dataFim < data) {
+        setErro('A data de fim deve ser igual ou posterior à data de início.');
+        return;
+      }
     }
     if (!horario) {
       setErro('Informe o horário do evento.');
@@ -117,15 +137,18 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
 
     const imagemFinal = usarImagem ? normalizarUrlImagemEvento(imagem) : '';
     if (usarImagem && !imagemFinal) {
-      setErro('Envie uma arte/imagem ou mude para a opção "Sem imagem (escolher cor)".');
+      setErro('Envie uma arte/imagem ou mude para a opção "Sem imagem (cor)".');
       return;
     }
+
+    const dataFimFinal = duracaoMultiplosDias && dataFim && dataFim > data ? dataFim : '';
 
     setSalvando(true);
     try {
       const payload = {
         nome: nome.trim(),
         data,
+        dataFim: dataFimFinal,
         horario,
         local: local.trim(),
         detalhes: detalhes.trim(),
@@ -153,6 +176,13 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
   };
 
   const textoClaroNaCor = isCorClara(cor);
+  const previewPeriodo = data
+    ? formatarPeriodoEventoCurto({
+        data,
+        dataFim: duracaoMultiplosDias ? dataFim : '',
+      })
+    : 'DD/MM';
+  const previewDataHora = `${previewPeriodo} - ${horario || '00:00'}`;
 
   return (
     <div
@@ -200,13 +230,19 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                Data *
+                {duracaoMultiplosDias ? 'Data de início *' : 'Data *'}
               </label>
               <input
                 type="date"
                 required
                 value={data}
-                onChange={(e) => setData(e.target.value)}
+                onChange={(e) => {
+                  const novaData = e.target.value;
+                  setData(novaData);
+                  if (dataFim && novaData && dataFim < novaData) {
+                    setDataFim(novaData);
+                  }
+                }}
                 className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
               />
             </div>
@@ -223,6 +259,44 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
                 className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
               />
             </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={duracaoMultiplosDias}
+                onChange={(e) => {
+                  const ativo = e.target.checked;
+                  setDuracaoMultiplosDias(ativo);
+                  if (!ativo) {
+                    setDataFim('');
+                  } else if (data && !dataFim) {
+                    setDataFim(data);
+                  }
+                }}
+                className="w-4 h-4 rounded border-zinc-300 dark:border-zinc-700 accent-zinc-900 dark:accent-zinc-100"
+              />
+              <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Dura mais de um dia
+              </span>
+            </label>
+
+            {duracaoMultiplosDias && (
+              <div>
+                <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                  Data de fim *
+                </label>
+                <input
+                  type="date"
+                  required
+                  min={data || undefined}
+                  value={dataFim}
+                  onChange={(e) => setDataFim(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
+                />
+              </div>
+            )}
           </div>
 
           <div>
@@ -367,18 +441,17 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
 
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-24 aspect-[3/4] rounded-xl p-2.5 flex flex-col justify-between shadow-sm border border-black/10 ${
+                    className={`w-28 aspect-[3/4] rounded-xl p-2.5 flex flex-col items-center justify-center text-center gap-1.5 shadow-sm border border-black/10 shrink-0 ${
                       textoClaroNaCor ? 'text-zinc-950' : 'text-white'
                     }`}
                     style={{ backgroundColor: cor }}
                   >
-                    <p className="text-[11px] font-bold leading-tight line-clamp-4">
-                      {nome.trim() || 'Título do Evento'}
+                    <p className="text-sm font-bold leading-tight line-clamp-4 break-words w-full">
+                      {nome.trim() || 'Evento ASCAU'}
                     </p>
-                    <div className="text-[10px] font-medium opacity-90 leading-tight">
-                      <p>{data ? formatarDataCurtaBr(data) : 'DD/MM'}</p>
-                      <p>{horario || '00:00'}</p>
-                    </div>
+                    <p className="text-[11px] font-medium opacity-95 leading-snug">
+                      {previewDataHora}
+                    </p>
                   </div>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     Prévia do cartão 3:4 exibido na tela inicial quando o evento não possui arte.
