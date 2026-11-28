@@ -9,9 +9,10 @@ import {
 import { auth, firebaseConfigurado } from '../services/firebase';
 import {
   getNomeExibicaoPerfil,
-  getCoresBordaPerfil,
+  getTextoGeneroPerfil,
   isGrupoAscau,
 } from '../data/graduacoesData';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 import Avatar from './Avatar';
@@ -51,16 +52,7 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
       setSenha('');
       onClose();
     } catch (err) {
-      const code = err?.code || '';
-      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        setErro('E-mail ou senha incorretos.');
-      } else if (code === 'auth/email-already-in-use') {
-        setErro('Este e-mail já está cadastrado.');
-      } else if (code === 'auth/weak-password') {
-        setErro('A senha deve ter pelo menos 6 caracteres.');
-      } else {
-        setErro(err.message || 'Erro ao autenticar.');
-      }
+      setErro(traduzirErroFirebase(err, 'Erro ao autenticar.'));
     } finally {
       setCarregando(false);
     }
@@ -82,7 +74,12 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
     } catch (err) {
       const code = err?.code || '';
       if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-        setErro('Não foi possível entrar com o Google. Verifique se os pop-ups estão liberados.');
+        setErro(
+          traduzirErroFirebase(
+            err,
+            'Não foi possível entrar com o Google. Verifique se os pop-ups estão liberados.'
+          )
+        );
       }
     } finally {
       googleLock.current = false;
@@ -92,7 +89,7 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
   const fallbackNome = user ? user.displayName || user.email.split('@')[0] : '';
   const nomeExibicao = user ? getNomeExibicaoPerfil(perfil, fallbackNome) : '';
   const fotoExibicao = perfil?.avatar || user?.photoURL || '';
-  const coresBorda = getCoresBordaPerfil(perfil);
+  const textoGenero = getTextoGeneroPerfil(perfil);
   const aniv = perfil?.aniversario;
   const textoAniv = aniv?.dia && aniv?.mes ? `${aniv.dia}/${aniv.mes}${aniv.ano ? `/${aniv.ano}` : ''}` : '';
   const pertenceAscau = isGrupoAscau(perfil);
@@ -130,17 +127,10 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
               <button
                 type="button"
                 onClick={() => setFotoAmpliadaOpen(true)}
-                className={`w-24 h-24 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shadow-md hover:scale-105 transition-transform ${
-                  coresBorda ? '' : 'border-2 border-zinc-300 dark:border-zinc-700'
-                }`}
+                className="w-24 h-24 rounded-full bg-zinc-100 dark:bg-zinc-800 border-2 border-zinc-300 dark:border-zinc-700 flex items-center justify-center overflow-hidden shadow-md hover:scale-105 transition-transform"
                 title="Clique para ampliar"
               >
-                <Avatar
-                  src={fotoExibicao}
-                  iconSize="w-11 h-11"
-                  borderColors={coresBorda}
-                  borderWidth={3}
-                />
+                <Avatar src={fotoExibicao} iconSize="w-11 h-11" />
               </button>
 
               <div className="w-full">
@@ -163,6 +153,11 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1.5">{user.email}</p>
 
                 <div className="mt-3 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 text-left space-y-1.5 text-xs">
+                  {textoGenero && (
+                    <p className="text-zinc-600 dark:text-zinc-300">
+                      <span className="text-zinc-400">Gênero:</span> {textoGenero}
+                    </p>
+                  )}
                   {perfil?.grupo && (
                     <p className="text-zinc-600 dark:text-zinc-300">
                       <span className="text-zinc-400">Grupo:</span> {perfil.grupo}
@@ -319,17 +314,8 @@ export default function Sidebar({ isOpen, onClose, user, perfil, onProfileUpdate
             className="flex flex-col items-center max-w-sm w-full"
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className={`w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-zinc-800 overflow-hidden flex items-center justify-center shadow-2xl ${
-                coresBorda ? '' : 'border-4 border-zinc-700'
-              }`}
-            >
-              <Avatar
-                src={fotoExibicao}
-                iconSize="w-28 h-28"
-                borderColors={coresBorda}
-                borderWidth={4}
-              />
+            <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-zinc-800 border-4 border-zinc-700 overflow-hidden flex items-center justify-center shadow-2xl">
+              <Avatar src={fotoExibicao} iconSize="w-28 h-28" />
             </div>
             <p className="text-white font-bold text-lg mt-5 text-center">{nomeExibicao}</p>
             {perfil?.graduacao && (

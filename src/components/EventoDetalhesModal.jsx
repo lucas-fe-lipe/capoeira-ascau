@@ -6,6 +6,7 @@ import {
   isCorClara,
   exportarEventosParaIcs,
 } from '../utils/icsExport';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 
@@ -38,7 +39,7 @@ export default function EventoDetalhesModal({
       setConfirmarExclusao(false);
       onClose();
     } catch (err) {
-      notificar('Erro ao excluir evento: ' + err.message, 'erro');
+      notificar(traduzirErroFirebase(err, 'Erro ao excluir evento.'), 'erro');
       setConfirmarExclusao(false);
     } finally {
       setExcluindo(false);

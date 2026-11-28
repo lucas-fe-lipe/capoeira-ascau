@@ -8,7 +8,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, firebaseConfigurado } from './services/firebase';
 import { TODAS_CORDAS } from './data/cordasData';
-import { getCoresBordaPerfil, isPerfilCompleto } from './data/graduacoesData';
+import { isPerfilCompleto } from './data/graduacoesData';
 import { notificar } from './utils/toast';
 import useVoltar from './hooks/useVoltar';
 import Avatar from './components/Avatar';
@@ -215,7 +215,6 @@ export default function App() {
   };
 
   const avatarTopo = user ? perfil?.avatar || user.photoURL || '' : '';
-  const coresBordaTopo = user ? getCoresBordaPerfil(perfil) : null;
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors">
@@ -224,18 +223,9 @@ export default function App() {
           type="button"
           onClick={() => setLeftMenuOpen(true)}
           aria-label="Abrir perfil e conta"
-          className={`w-9 h-9 rounded-full bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden transition-colors ${
-            coresBordaTopo
-              ? ''
-              : 'border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500'
-          }`}
+          className="w-9 h-9 rounded-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 flex items-center justify-center overflow-hidden transition-colors"
         >
-          <Avatar
-            src={avatarTopo}
-            iconSize="w-5 h-5"
-            borderColors={coresBordaTopo}
-            borderWidth={2}
-          />
+          <Avatar src={avatarTopo} iconSize="w-5 h-5" />
         </button>
 
         <button

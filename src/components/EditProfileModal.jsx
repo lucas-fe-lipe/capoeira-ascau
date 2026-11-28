@@ -4,11 +4,15 @@ import { doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase';
 import { comprimirImagemPerfil } from '../utils/imageCompress';
 import {
-  GRADUACOES_ASCAU_TIPO_1,
-  GRADUACOES_ASCAU_TIPO_2,
+  OPCOES_GENERO,
+  OPCOES_PRONOMES,
+  GRADUACOES_ASCAU_INFANTIL,
+  GRADUACOES_ASCAU_ADULTO,
+  formatarGraduacaoAscau,
+  getGraduacaoAscauById,
   getGraduacaoAscauInfo,
-  getCoresBordaPerfil,
 } from '../data/graduacoesData';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 import Avatar from './Avatar';
@@ -40,13 +44,16 @@ export default function EditProfileModal({
 
   const [nome, setNome] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [genero, setGenero] = useState('masculino');
+  const [generoCustom, setGeneroCustom] = useState('');
+  const [pronomes, setPronomes] = useState('');
   const [dia, setDia] = useState('');
   const [mes, setMes] = useState('');
   const [ano, setAno] = useState('');
   const [grupoTipo, setGrupoTipo] = useState('ASCAU');
   const [grupoOutro, setGrupoOutro] = useState('');
   const [mestreProfessor, setMestreProfessor] = useState('');
-  const [graduacaoAscau, setGraduacaoAscau] = useState(GRADUACOES_ASCAU_TIPO_1[0].label);
+  const [graduacaoAscauId, setGraduacaoAscauId] = useState(GRADUACOES_ASCAU_INFANTIL[0].id);
   const [graduacaoOutro, setGraduacaoOutro] = useState('');
 
   const [salvando, setSalvando] = useState(false);
@@ -58,6 +65,14 @@ export default function EditProfileModal({
     if (isOpen && user) {
       setNome(perfil?.displayName || user.displayName || '');
       setAvatar(perfil?.avatar || user.photoURL || '');
+
+      const generoSalvo = ['masculino', 'feminino', 'outro'].includes(perfil?.genero)
+        ? perfil.genero
+        : 'masculino';
+      setGenero(generoSalvo);
+      setGeneroCustom(perfil?.generoCustom || '');
+      setPronomes(perfil?.pronomes || '');
+
       setDia(perfil?.aniversario?.dia || '');
       setMes(perfil?.aniversario?.mes || '');
       setAno(perfil?.aniversario?.ano || '');
@@ -66,14 +81,17 @@ export default function EditProfileModal({
       if (!grupoSalvo || grupoSalvo.toUpperCase() === 'ASCAU') {
         setGrupoTipo('ASCAU');
         setGrupoOutro('');
-        const info = getGraduacaoAscauInfo(perfil?.graduacao);
-        setGraduacaoAscau(info ? info.label : GRADUACOES_ASCAU_TIPO_1[0].label);
+        const info = getGraduacaoAscauInfo(
+          perfil?.graduacaoId || perfil?.graduacao,
+          generoSalvo
+        );
+        setGraduacaoAscauId(info ? info.id : GRADUACOES_ASCAU_INFANTIL[0].id);
         setGraduacaoOutro('');
       } else {
         setGrupoTipo('OUTRO');
         setGrupoOutro(grupoSalvo);
         setGraduacaoOutro(perfil?.graduacao || '');
-        setGraduacaoAscau(GRADUACOES_ASCAU_TIPO_1[0].label);
+        setGraduacaoAscauId(GRADUACOES_ASCAU_INFANTIL[0].id);
       }
 
       setMestreProfessor(perfil?.mestreProfessor || '');
@@ -91,10 +109,9 @@ export default function EditProfileModal({
 
     try {
       setErro('');
-      const comprimida = await comprimirImagemPerfil(file, 256);
+      const comprimida = await comprimirImagemPerfil(file, 720);
       setAvatar(comprimida);
-      const kb = Math.round((comprimida.length * 3) / 4 / 1024);
-      notificar(`Foto comprimida (${kb} KB). Clique em Salvar.`, 'info');
+      notificar('Foto atualizada! Clique em Salvar para confirmar.', 'info');
     } catch (err) {
       setErro(err.message || 'Erro ao processar imagem.');
     }
@@ -105,12 +122,26 @@ export default function EditProfileModal({
     setErro('');
 
     const nomeLimpo = nome.trim();
+    const generoCustomLimpo = genero === 'outro' ? generoCustom.trim() : '';
+    const pronomesLimpo = genero === 'outro' ? pronomes.trim() : '';
     const grupoFinal = grupoTipo === 'ASCAU' ? 'ASCAU' : grupoOutro.trim();
     const mestreLimpo = mestreProfessor.trim();
-    const graduacaoFinal = grupoTipo === 'ASCAU' ? graduacaoAscau : graduacaoOutro.trim();
+
+    const infoAscau =
+      grupoTipo === 'ASCAU' ? getGraduacaoAscauById(graduacaoAscauId, genero) : null;
+    const graduacaoFinal =
+      grupoTipo === 'ASCAU' ? infoAscau?.label || '' : graduacaoOutro.trim();
 
     if (!nomeLimpo) {
       setErro('Informe seu Nome ou Apelido de Capoeira.');
+      return;
+    }
+    if (genero === 'outro' && !generoCustomLimpo) {
+      setErro('Informe qual é o seu gênero.');
+      return;
+    }
+    if (genero === 'outro' && !pronomesLimpo) {
+      setErro('Escolha ou digite seus pronomes.');
       return;
     }
     if (!dia || !mes) {
@@ -140,10 +171,18 @@ export default function EditProfileModal({
         ano: ano.trim(),
       };
 
+      const infoAnterior = getGraduacaoAscauInfo(
+        perfil?.graduacaoId || perfil?.graduacao,
+        perfil?.genero
+      );
+
       const manteveGrupoEGraduacao =
         perfil?.verificado === true &&
         (perfil?.grupo || '').trim().toUpperCase() === grupoFinal.toUpperCase() &&
-        (perfil?.graduacao || '').trim() === graduacaoFinal;
+        (
+          (infoAnterior && infoAscau && infoAnterior.id === infoAscau.id) ||
+          (perfil?.graduacao || '').trim() === graduacaoFinal
+        );
 
       await setDoc(
         doc(db, 'users', user.uid),
@@ -151,9 +190,13 @@ export default function EditProfileModal({
           email: (user.email || '').toLowerCase(),
           displayName: nomeLimpo,
           avatar: avatar || '',
+          genero,
+          generoCustom: generoCustomLimpo,
+          pronomes: pronomesLimpo,
           aniversario,
           grupo: grupoFinal,
           mestreProfessor: mestreLimpo,
+          graduacaoId: grupoTipo === 'ASCAU' ? graduacaoAscauId : '',
           graduacao: graduacaoFinal,
           perfilCompleto: true,
           verificado: manteveGrupoEGraduacao ? true : false,
@@ -168,7 +211,7 @@ export default function EditProfileModal({
       if (onProfileUpdated) onProfileUpdated();
       if (!obrigatorio) onClose();
     } catch (err) {
-      setErro(err.message || 'Não foi possível salvar.');
+      setErro(traduzirErroFirebase(err, 'Não foi possível salvar o perfil.'));
     } finally {
       setSalvando(false);
     }
@@ -187,11 +230,7 @@ export default function EditProfileModal({
       notificar('Conta excluída.', 'info');
       onClose();
     } catch (err) {
-      if (err?.code === 'auth/requires-recent-login') {
-        setErro('Por segurança, saia da conta, entre novamente e tente excluir de novo.');
-      } else {
-        setErro(err.message || 'Erro ao excluir conta.');
-      }
+      setErro(traduzirErroFirebase(err, 'Erro ao excluir conta.'));
       setConfirmarExclusao(false);
     } finally {
       setSalvando(false);
@@ -199,8 +238,7 @@ export default function EditProfileModal({
   };
 
   const infoAscauSelecionada =
-    grupoTipo === 'ASCAU' ? getGraduacaoAscauInfo(graduacaoAscau) : null;
-  const coresBordaAtual = getCoresBordaPerfil(perfil);
+    grupoTipo === 'ASCAU' ? getGraduacaoAscauById(graduacaoAscauId, genero) : null;
 
   return (
     <div
@@ -243,17 +281,10 @@ export default function EditProfileModal({
           <div className="flex flex-col items-center gap-2.5">
             <div
               onClick={() => fileRef.current?.click()}
-              className={`w-24 h-24 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden cursor-pointer hover:opacity-90 transition-opacity ${
-                coresBordaAtual ? '' : 'border-2 border-zinc-300 dark:border-zinc-700'
-              }`}
+              className="w-24 h-24 rounded-full bg-zinc-100 dark:bg-zinc-800 border-2 border-zinc-300 dark:border-zinc-700 flex items-center justify-center overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
               title="Alterar foto"
             >
-              <Avatar
-                src={avatar}
-                iconSize="w-10 h-10"
-                borderColors={coresBordaAtual}
-                borderWidth={3}
-              />
+              <Avatar src={avatar} iconSize="w-10 h-10" />
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -294,6 +325,77 @@ export default function EditProfileModal({
               placeholder="Ex.: Tornado"
               className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
             />
+          </div>
+
+          {/* Gênero e Pronomes */}
+          <div>
+            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Gênero *
+            </label>
+            <div className="grid grid-cols-3 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-xl">
+              {OPCOES_GENERO.map((op) => (
+                <button
+                  key={op.id}
+                  type="button"
+                  onClick={() => setGenero(op.id)}
+                  className={`py-2 text-xs font-semibold rounded-lg transition-colors ${
+                    genero === op.id
+                      ? 'bg-white dark:bg-zinc-800 shadow-sm'
+                      : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                  }`}
+                >
+                  {op.label}
+                </button>
+              ))}
+            </div>
+
+            {genero === 'outro' && (
+              <div className="mt-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                    Qual gênero? *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={generoCustom}
+                    onChange={(e) => setGeneroCustom(e.target.value)}
+                    placeholder="Ex.: Não-binário, Agênero, Fluido..."
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                    Pronomes *
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {OPCOES_PRONOMES.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPronomes(p)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                          pronomes.toLowerCase() === p.toLowerCase()
+                            ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950'
+                            : 'bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-zinc-500'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={pronomes}
+                    onChange={(e) => setPronomes(e.target.value)}
+                    placeholder="Ou digite seus pronomes (ex.: Elu/Delu)"
+                    className="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-zinc-500"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           <div>
@@ -409,23 +511,29 @@ export default function EditProfileModal({
               <>
                 <select
                   required
-                  value={graduacaoAscau}
-                  onChange={(e) => setGraduacaoAscau(e.target.value)}
+                  value={graduacaoAscauId}
+                  onChange={(e) => setGraduacaoAscauId(e.target.value)}
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-zinc-500"
                 >
-                  <optgroup label="Tipo 1 — Título: Aluno">
-                    {GRADUACOES_ASCAU_TIPO_1.map((g) => (
-                      <option key={g.id} value={g.label}>
-                        {g.label}
-                      </option>
-                    ))}
+                  <optgroup label="Infantil">
+                    {GRADUACOES_ASCAU_INFANTIL.map((g) => {
+                      const fmt = formatarGraduacaoAscau(g, genero);
+                      return (
+                        <option key={g.id} value={g.id}>
+                          {fmt.label}
+                        </option>
+                      );
+                    })}
                   </optgroup>
-                  <optgroup label="Tipo 2 — Graduados a Mestres">
-                    {GRADUACOES_ASCAU_TIPO_2.map((g) => (
-                      <option key={g.id} value={g.label}>
-                        {g.label}
-                      </option>
-                    ))}
+                  <optgroup label="Adulto">
+                    {GRADUACOES_ASCAU_ADULTO.map((g) => {
+                      const fmt = formatarGraduacaoAscau(g, genero);
+                      return (
+                        <option key={g.id} value={g.id}>
+                          {fmt.label}
+                        </option>
+                      );
+                    })}
                   </optgroup>
                 </select>
 
@@ -447,7 +555,8 @@ export default function EditProfileModal({
                       </strong>
                       {perfil?.verificado &&
                       (perfil?.grupo || '').toUpperCase() === 'ASCAU' &&
-                      perfil?.graduacao === graduacaoAscau
+                      (perfil?.graduacaoId === graduacaoAscauId ||
+                        perfil?.graduacao === infoAscauSelecionada.label)
                         ? ' (perfil verificado).'
                         : ' (válido após verificação do administrador).'}
                     </p>

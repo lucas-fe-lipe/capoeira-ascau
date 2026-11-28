@@ -247,7 +247,7 @@ export default function CalendarioEventosModal({
 
           {eventosLista.length === 0 ? (
             <p className="text-xs text-zinc-400 py-3 text-center">
-              Nenhum evento neste período.
+              {eventos.length === 0 ? 'Sem eventos por enquanto.' : 'Nenhum evento neste período.'}
             </p>
           ) : (
             eventosLista.map((ev) => (

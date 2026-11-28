@@ -9,6 +9,7 @@ import {
   formatarDataCurtaBr,
   isCorClara,
 } from '../utils/icsExport';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 
@@ -145,7 +146,7 @@ export default function EventoFormModal({ isOpen, onClose, eventoParaEditar = nu
       }
       onClose();
     } catch (err) {
-      setErro(err.message || 'Erro ao salvar evento.');
+      setErro(traduzirErroFirebase(err, 'Erro ao salvar evento.'));
     } finally {
       setSalvando(false);
     }

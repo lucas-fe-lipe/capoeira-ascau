@@ -2,15 +2,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function emailLower() {
+      return request.auth != null && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
     function isSuperAdmin() {
-      return request.auth != null
-        && request.auth.token.email == 'lucasfelipe.np@gmail.com';
+      return emailLower() == 'lucasfelipe.np@gmail.com';
     }
 
     function isExtraAdmin() {
-      return request.auth != null
+      return emailLower() != ''
         && exists(/databases/$(database)/documents/config/admins)
-        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
+        && emailLower() in get(/databases/$(database)/documents/config/admins).data.emails;
     }
 
     function isAdmin() {
@@ -32,7 +37,10 @@ service cloud.firestore {
               resource.data.get('verificado', false) == true &&
               request.resource.data.get('verificado', false) == true &&
               request.resource.data.get('grupo', '') == resource.data.get('grupo', '') &&
-              request.resource.data.get('graduacao', '') == resource.data.get('graduacao', '')
+              (
+                request.resource.data.get('graduacaoId', '') == resource.data.get('graduacaoId', '') ||
+                request.resource.data.get('graduacao', '') == resource.data.get('graduacao', '')
+              )
             )
           )
         )

@@ -4,9 +4,10 @@ import { db } from '../services/firebase';
 import {
   isGrupoAscau,
   getNomeExibicaoPerfil,
-  getCoresBordaPerfil,
+  getTextoGeneroPerfil,
   getGraduacaoAscauInfo,
 } from '../data/graduacoesData';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 import Avatar from './Avatar';
@@ -17,7 +18,7 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
   const [usuarios, setUsuarios] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState('todos'); // 'todos' | 'pendentes' | 'verificados' | 'outros'
+  const [filtro, setFiltro] = useState('todos');
   const [salvandoUid, setSalvandoUid] = useState(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
         setCarregando(false);
       },
       (err) => {
-        notificar('Erro ao carregar perfis: ' + err.message, 'erro');
+        notificar(traduzirErroFirebase(err, 'Erro ao carregar perfis.'), 'erro');
         setCarregando(false);
       }
     );
@@ -74,6 +75,9 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
         u.grupo,
         u.graduacao,
         u.mestreProfessor,
+        u.genero,
+        u.generoCustom,
+        u.pronomes,
       ]
         .filter(Boolean)
         .join(' ')
@@ -99,7 +103,7 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
         novoStatus ? 'sucesso' : 'info'
       );
     } catch (err) {
-      notificar('Erro ao atualizar verificação: ' + err.message, 'erro');
+      notificar(traduzirErroFirebase(err, 'Erro ao atualizar verificação.'), 'erro');
     } finally {
       setSalvandoUid(null);
     }
@@ -118,7 +122,7 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
           <div>
             <h2 className="text-lg font-bold">Perfis Cadastrados</h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Verifique os integrantes do grupo ASCAU para ativar título e borda da corda
+              Verifique os integrantes do grupo ASCAU para ativar o título da graduação
             </p>
           </div>
           <button
@@ -170,12 +174,14 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
           ) : (
             usuariosFiltrados.map((u) => {
               const ascau = isGrupoAscau(u);
-              const coresBorda = getCoresBordaPerfil(u);
-              const infoAscau = ascau ? getGraduacaoAscauInfo(u.graduacao) : null;
+              const infoAscau = ascau
+                ? getGraduacaoAscauInfo(u.graduacaoId || u.graduacao, u.genero)
+                : null;
               const nomeComTitulo = getNomeExibicaoPerfil(
                 u,
                 u.email ? u.email.split('@')[0] : 'Sem nome'
               );
+              const textoGenero = getTextoGeneroPerfil(u);
               const aniv = u.aniversario;
               const textoAniv =
                 aniv?.dia && aniv?.mes
@@ -188,17 +194,8 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
                   className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-col gap-2.5"
                 >
                   <div className="flex items-start gap-3">
-                    <div
-                      className={`w-12 h-12 rounded-full shrink-0 bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center overflow-hidden ${
-                        coresBorda ? '' : 'border border-zinc-300 dark:border-zinc-700'
-                      }`}
-                    >
-                      <Avatar
-                        src={u.avatar || ''}
-                        iconSize="w-6 h-6"
-                        borderColors={coresBorda}
-                        borderWidth={2.5}
-                      />
+                    <div className="w-12 h-12 rounded-full shrink-0 bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center overflow-hidden">
+                      <Avatar src={u.avatar || ''} iconSize="w-6 h-6" />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -235,6 +232,11 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
                           <span className="text-zinc-400">Mestre/Prof.:</span>{' '}
                           {u.mestreProfessor || '—'}
                         </p>
+                        {textoGenero && (
+                          <p className="sm:col-span-2">
+                            <span className="text-zinc-400">Gênero:</span> {textoGenero}
+                          </p>
+                        )}
                         <p className="sm:col-span-2 flex items-center gap-1.5">
                           <span className="text-zinc-400">Graduação:</span>
                           {infoAscau && (
@@ -248,7 +250,7 @@ export default function AdminUsersModal({ isOpen, onClose, currentUserEmail }) {
                               ))}
                             </span>
                           )}
-                          <span>{u.graduacao || '—'}</span>
+                          <span>{infoAscau ? infoAscau.label : u.graduacao || '—'}</span>
                         </p>
                         {textoAniv && (
                           <p>

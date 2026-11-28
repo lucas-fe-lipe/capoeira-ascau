@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { converterLinkVideo } from '../utils/driveVideo';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 
@@ -44,7 +45,7 @@ export default function MovementModal({
       );
       notificar('Movimento salvo para todos os alunos!', 'sucesso');
     } catch (err) {
-      notificar('Erro ao salvar: ' + err.message, 'erro');
+      notificar(traduzirErroFirebase(err, 'Erro ao salvar movimento.'), 'erro');
     } finally {
       setSalvando(false);
     }

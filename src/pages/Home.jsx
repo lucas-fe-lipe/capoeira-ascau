@@ -85,7 +85,7 @@ export default function Home({
         {eventosDestaque.length === 0 ? (
           <div className="py-6 text-center rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-dashed border-zinc-200 dark:border-zinc-800">
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Nenhum evento cadastrado no momento.
+              Sem eventos por enquanto.
             </p>
             {modoAdmin && (
               <button

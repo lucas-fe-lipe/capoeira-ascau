@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { traduzirErroFirebase } from '../utils/firebaseErrors';
 import { notificar } from '../utils/toast';
 import useVoltar from '../hooks/useVoltar';
 
@@ -39,7 +40,7 @@ export default function ConfigModal({
       setNovoEmail('');
       notificar('Administrador adicionado!', 'sucesso');
     } catch (err) {
-      notificar('Erro ao salvar administrador: ' + err.message, 'erro');
+      notificar(traduzirErroFirebase(err, 'Erro ao salvar administrador.'), 'erro');
     } finally {
       setSalvandoEmail(false);
     }
@@ -52,7 +53,7 @@ export default function ConfigModal({
       await setDoc(doc(db, 'config', 'admins'), { emails: atualizados }, { merge: true });
       notificar('Administrador removido.', 'info');
     } catch (err) {
-      notificar('Erro ao remover administrador.', 'erro');
+      notificar(traduzirErroFirebase(err, 'Erro ao remover administrador.'), 'erro');
     } finally {
       setSalvandoEmail(false);
     }
